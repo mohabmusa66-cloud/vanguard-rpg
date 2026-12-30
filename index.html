@@ -3,50 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Vanguard: Breach of Aghartha — ARPG</title>
+  <title>Vanguard: Breach of Aghartha — Diablo Immortal Style ARPG</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      background: #060508; color: #ebe3d5; overflow: hidden;
+      background: #050407; color: #efe6d8; overflow: hidden;
       font-family: system-ui, -apple-system, sans-serif;
     }
     .gothic-panel {
-      background: linear-gradient(180deg, rgba(24,18,28,0.94) 0%, rgba(10,8,14,0.96) 100%);
-      border: 1px solid #5c4833;
-      box-shadow: inset 0 0 18px rgba(0,0,0,0.85), 0 4px 16px rgba(0,0,0,0.8);
+      background: linear-gradient(180deg, rgba(24,17,28,0.94) 0%, rgba(9,7,13,0.97) 100%);
+      border: 1px solid #634d36;
+      box-shadow: inset 0 0 22px rgba(0,0,0,0.9), 0 6px 24px rgba(0,0,0,0.85);
     }
-    .gothic-gold { color: #e6c27a; }
+    .gothic-gold { color: #e8c476; }
     .skill-btn {
       border-radius: 9999px;
-      background: radial-gradient(circle at 35% 30%, #2a2130 0%, #110d15 80%);
-      border: 2px solid #6b5338;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.8), inset 0 0 10px rgba(0,0,0,0.8);
+      background: radial-gradient(circle at 35% 30%, #2d2236 0%, #100c15 82%);
+      border: 2px solid #755b3e;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.85), inset 0 0 12px rgba(0,0,0,0.85);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       position: relative; overflow: hidden; touch-action: none;
     }
     .skill-btn:active { transform: scale(0.92); border-color: #fbbf24; }
-    .cd-overlay {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      background: rgba(0,0,0,0.72); pointer-events: none;
-    }
+    .cd-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.75); pointer-events: none; }
     canvas { touch-action: none; display: block; }
   </style>
 </head>
 <body class="select-none">
 
-  <!-- SCREEN 1: HERO SELECT -->
-  <div id="screen-select" class="w-full h-full overflow-y-auto p-3 sm:p-5 space-y-3">
-    <div class="max-w-5xl mx-auto space-y-3">
-      <div class="gothic-panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div class="text-xs uppercase tracking-widest text-[#a69279] font-semibold">Vanguard Universe • 5 Realms × 40 Levels</div>
-          <h1 class="text-lg sm:text-xl font-bold gothic-gold">VANGUARD: BREACH OF AGHARTHA</h1>
-        </div>
-        <button id="btn-create-custom" class="px-3.5 py-2 rounded-lg bg-purple-900/70 border border-purple-400/60 text-purple-100 font-bold text-xs cursor-pointer">
-          + Hero Editor
+  <!-- SCREEN 0: ELEGANT CINEMATIC INTRO VIDEO SPLASH -->
+  <div id="screen-intro" class="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center">
+    <canvas id="intro-canvas" class="absolute inset-0 w-full h-full"></canvas>
+    <div class="relative z-10 text-center px-6 space-y-4 max-w-xl">
+      <div class="text-xs uppercase tracking-[0.35em] text-[#cbb389] font-semibold drop-shadow">Subterranean Dark Action RPG</div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-wider gothic-gold drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)]">
+        VANGUARD
+      </h1>
+      <div class="text-sm sm:text-lg tracking-[0.25em] uppercase text-[#e6d5b8] font-light">Breach of Aghartha</div>
+      <div class="w-40 h-px bg-gradient-to-r from-transparent via-[#e8c476] to-transparent mx-auto"></div>
+      <p class="text-xs text-[#c7b9a5] leading-relaxed bg-black/55 px-4 py-2 rounded-lg border border-[#4a3b2c]/60">
+        Descend through 5 fractured realms &amp; 200 battlegrounds. Loot legendary weapons &amp; armor, forge your hero, and shatter the Shadow-King.
+      </p>
+      <div class="pt-2 flex justify-center gap-3">
+        <button id="btn-enter-game" class="px-8 py-3 rounded-xl bg-gradient-to-r from-[#8f6229] via-[#b88237] to-[#8f6229] text-white font-bold text-sm tracking-widest uppercase shadow-[0_0_25px_rgba(216,178,110,0.45)] border border-[#f5d896] cursor-pointer hover:brightness-110">
+          Enter The Breach
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: HERO SELECT + CUSTOM NAME -->
+  <div id="screen-select" class="hidden w-full h-full overflow-y-auto p-3 sm:p-5 space-y-3">
+    <div class="max-w-5xl mx-auto space-y-3">
+      <div class="gothic-panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs uppercase tracking-widest text-[#a69279] font-semibold">Forge Your Identity</div>
+          <h2 class="text-base sm:text-lg font-bold gothic-gold">Choose Hero Name &amp; Class</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="custom-hero-name" type="text" placeholder="Enter Hero Name..." maxlength="20"
+            class="px-3 py-1.5 rounded-lg bg-[#09070c] border border-[#755b3e] text-white text-xs w-44 focus:outline-none focus:border-[#fbbf24]" />
+          <button id="btn-create-custom" class="px-3.5 py-1.5 rounded-lg bg-purple-900/70 border border-purple-400/60 text-purple-100 font-bold text-xs cursor-pointer">
+            Hero Editor
+          </button>
+        </div>
       </div>
 
       <div id="continue-banner" class="hidden gothic-panel rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 border-[#a37d4a]">
@@ -65,7 +87,7 @@
   <div id="screen-editor" class="hidden w-full h-full overflow-y-auto p-3 sm:p-5">
     <div class="max-w-4xl mx-auto gothic-panel rounded-xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3d3024] pb-2.5">
-        <h2 class="text-base font-bold gothic-gold">Hero Editor &amp; Loadout</h2>
+        <h2 class="text-base font-bold gothic-gold">Hero Editor &amp; Visual Studio</h2>
         <div class="flex gap-2">
           <button id="ed-save-play" class="px-4 py-1.5 rounded-lg bg-[#8a602c] text-white font-bold text-xs cursor-pointer">Save &amp; Deploy &rarr;</button>
           <button id="ed-cancel" class="px-3 py-1.5 rounded-lg border border-[#4a3b2c] text-xs cursor-pointer">Back</button>
@@ -127,22 +149,22 @@
     </div>
   </div>
 
-  <!-- SCREEN 4: FULLSCREEN LANDSCAPE GAME HUD -->
-  <div id="screen-game" class="hidden fixed inset-0 bg-[#060508] overflow-hidden">
+  <!-- SCREEN 4: FULLSCREEN DIABLO IMMORTAL HUD (SKILLS LEFT, JOYSTICK RIGHT!) -->
+  <div id="screen-game" class="hidden fixed inset-0 bg-[#050407] overflow-hidden">
     <canvas id="game-canvas" class="w-full h-full"></canvas>
 
-    <!-- Top-Left Compact Status & Bars -->
-    <div class="absolute top-2.5 left-2.5 flex items-start gap-2.5 pointer-events-none">
+    <!-- Top-Left Status & Bars -->
+    <div class="absolute top-2 left-2 flex items-start gap-2 pointer-events-none">
       <div class="gothic-panel rounded-lg px-2.5 py-1.5 space-y-1 min-w-[165px]">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span id="hud-hero-name" class="gothic-gold truncate max-w-[110px]"></span>
+          <span id="hud-hero-name" class="gothic-gold truncate max-w-[115px]"></span>
           <span class="font-mono text-[#b5a795]">L<span id="hud-lvl">1</span></span>
         </div>
         <div class="w-full h-2 bg-black rounded-full overflow-hidden border border-[#3d3024]">
           <div id="bar-hp" class="h-full bg-gradient-to-r from-red-800 to-red-500 transition-all" style="width:100%"></div>
         </div>
         <div class="flex justify-between text-[10px] font-mono text-[#d6cbb8]">
-          <span>HP <span id="txt-hp">160/160</span></span>
+          <span>HP <span id="txt-hp">170/170</span></span>
           <span class="text-sky-300">EN <span id="txt-en">100</span></span>
         </div>
         <div class="w-full h-1.5 bg-black rounded-full overflow-hidden border border-[#3d3024]">
@@ -151,14 +173,14 @@
       </div>
 
       <div class="gothic-panel rounded-lg px-2.5 py-1.5 text-[11px] font-mono space-y-0.5">
-        <div id="map-title" class="font-bold gothic-gold">Realm 1 • 1/40</div>
+        <div id="map-title" class="font-bold gothic-gold">R1 • 1/40</div>
         <div id="map-obj" class="text-[#d6cbb8]">Hostiles: 7</div>
         <div class="text-amber-400">Shards: <span id="hud-shards">120</span></div>
       </div>
     </div>
 
     <!-- Top-Center Boss HP Bar -->
-    <div id="boss-hud" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 w-60 sm:w-80 pointer-events-none bg-black/85 border border-red-800 rounded-lg px-3 py-1.5">
+    <div id="boss-hud" class="hidden absolute top-2 left-1/2 -translate-x-1/2 w-56 sm:w-80 pointer-events-none bg-black/85 border border-red-800 rounded-lg px-3 py-1.5">
       <div class="flex justify-between text-xs font-bold text-red-400 mb-1">
         <span id="boss-name">BOSS</span>
         <span id="boss-hp-txt" class="font-mono"></span>
@@ -168,16 +190,50 @@
       </div>
     </div>
 
-    <!-- Top-Right Quick Menu (below minimap area -> actually left of minimap!) -->
-    <div class="absolute top-2.5 right-[148px] flex gap-1.5 text-xs">
+    <!-- Top-Right Action Buttons (Left of Minimap) -->
+    <div class="absolute top-2 right-[145px] flex gap-1.5 text-xs">
+      <button id="btn-gear" class="px-2.5 py-1.5 rounded-lg gothic-panel text-amber-300 border-amber-500/60 font-bold cursor-pointer">
+        Gear (<span id="gear-count">2</span>)
+      </button>
       <button id="btn-armory" class="px-2.5 py-1.5 rounded-lg gothic-panel gothic-gold font-bold cursor-pointer">Armory</button>
       <button id="btn-editor" class="px-2.5 py-1.5 rounded-lg gothic-panel text-purple-300 font-bold cursor-pointer">Edit</button>
       <button id="btn-reset" class="px-2 py-1.5 rounded-lg gothic-panel text-[#9e8a72] cursor-pointer">Menu</button>
     </div>
 
-    <!-- Bottom-Left Floating/Anchored Virtual Joystick -->
-    <div id="joy-zone" class="absolute bottom-4 left-4 w-28 h-28 rounded-full bg-black/45 border-2 border-[#6b5338]/75 flex items-center justify-center">
-      <div id="joy-knob" class="w-12 h-12 rounded-full bg-gradient-to-br from-[#e6c27a] to-[#8a602c] border-2 border-white/70 shadow-lg pointer-events-none"></div>
+    <!-- BOTTOM-LEFT: ERGONOMIC SKILLS + ATTACK ARC (USER REQUESTED SKILLS ON LEFT!) -->
+    <div class="absolute bottom-3 left-3 w-[235px] h-[190px] pointer-events-none">
+      <button id="slot-basic" class="skill-btn pointer-events-auto absolute bottom-1 left-1 w-20 h-20 border-[#e8c476]">
+        <span class="text-xs font-bold gothic-gold">ATTACK</span>
+        <span class="text-[10px] text-[#b5a795]">+12 En</span>
+      </button>
+      <button id="slot-1" class="skill-btn pointer-events-auto absolute bottom-2 left-[92px] w-14 h-14">
+        <span id="s1-name" class="text-[10px] font-bold text-sky-300 leading-tight text-center px-1">Skill 1</span>
+        <span class="text-[9px] text-[#8d8070]">20 En</span>
+        <div id="cd-1" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-2" class="skill-btn pointer-events-auto absolute bottom-[64px] left-[78px] w-14 h-14">
+        <span id="s2-name" class="text-[10px] font-bold text-emerald-300 leading-tight text-center px-1">Shield</span>
+        <span class="text-[9px] text-[#8d8070]">30 En</span>
+        <div id="cd-2" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-3" class="skill-btn pointer-events-auto absolute bottom-[94px] left-[18px] w-14 h-14">
+        <span id="s3-name" class="text-[10px] font-bold text-purple-300 leading-tight text-center px-1">Frenzy</span>
+        <span class="text-[9px] text-[#8d8070]">35 En</span>
+        <div id="cd-3" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-4" class="skill-btn pointer-events-auto absolute bottom-[122px] left-[94px] w-14 h-14 border-amber-500">
+        <span id="s4-name" class="text-[10px] font-bold text-amber-300 leading-tight text-center px-1">ULT</span>
+        <span class="text-[9px] text-[#8d8070]">55 En</span>
+        <div id="cd-4" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-dash" class="skill-btn pointer-events-auto absolute bottom-2 left-[156px] w-12 h-12">
+        <span class="text-[10px] font-bold text-white">DASH</span>
+        <div id="cd-dash" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-q" class="skill-btn pointer-events-auto absolute bottom-[64px] left-[148px] w-12 h-12 border-red-500/80">
+        <span class="text-[10px] font-bold text-red-400">POT</span>
+        <span id="hud-pots" class="text-[10px] font-mono text-white">3</span>
+      </button>
     </div>
 
     <!-- Next Level Portal Button -->
@@ -185,51 +241,33 @@
       Enter Rift &rarr; Next Level
     </button>
 
-    <!-- Bottom-Right Ergonomic Mobile Thumb-Arc Controls -->
-    <div class="absolute bottom-3 right-3 w-[220px] h-[185px] pointer-events-none">
-      <!-- Big Attack Button -->
-      <button id="slot-basic" class="skill-btn pointer-events-auto absolute bottom-1 right-1 w-20 h-20 border-[#e6c27a]">
-        <span class="text-xs font-bold gothic-gold">ATTACK</span>
-        <span class="text-[10px] text-[#b5a795]">+12 En</span>
-      </button>
-      <!-- Skill 1 -->
-      <button id="slot-1" class="skill-btn pointer-events-auto absolute bottom-2 right-[92px] w-14 h-14">
-        <span id="s1-name" class="text-[10px] font-bold text-sky-300 leading-tight text-center px-1">Skill 1</span>
-        <span class="text-[9px] text-[#8d8070]">20 En</span>
-        <div id="cd-1" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <!-- Skill 2 -->
-      <button id="slot-2" class="skill-btn pointer-events-auto absolute bottom-[64px] right-[78px] w-14 h-14">
-        <span id="s2-name" class="text-[10px] font-bold text-emerald-300 leading-tight text-center px-1">Shield</span>
-        <span class="text-[9px] text-[#8d8070]">30 En</span>
-        <div id="cd-2" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <!-- Skill 3 -->
-      <button id="slot-3" class="skill-btn pointer-events-auto absolute bottom-[94px] right-[20px] w-14 h-14">
-        <span id="s3-name" class="text-[10px] font-bold text-purple-300 leading-tight text-center px-1">Frenzy</span>
-        <span class="text-[9px] text-[#8d8070]">35 En</span>
-        <div id="cd-3" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <!-- Skill 4 (Ultimate) -->
-      <button id="slot-4" class="skill-btn pointer-events-auto absolute bottom-[122px] right-[96px] w-14 h-14 border-amber-500">
-        <span id="s4-name" class="text-[10px] font-bold text-amber-300 leading-tight text-center px-1">ULT</span>
-        <span class="text-[9px] text-[#8d8070]">55 En</span>
-        <div id="cd-4" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <!-- Dash -->
-      <button id="slot-dash" class="skill-btn pointer-events-auto absolute bottom-2 right-[156px] w-12 h-12">
-        <span class="text-[10px] font-bold text-white">DASH</span>
-        <div id="cd-dash" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <!-- Potion -->
-      <button id="slot-q" class="skill-btn pointer-events-auto absolute bottom-[62px] right-[148px] w-12 h-12 border-red-500/80">
-        <span class="text-[10px] font-bold text-red-400">POT</span>
-        <span id="hud-pots" class="text-[10px] font-mono text-white">3</span>
-      </button>
+    <!-- BOTTOM-RIGHT: SMOOTH NON-STICKY VIRTUAL JOYSTICK (USER REQUESTED ON RIGHT!) -->
+    <div id="joy-zone" class="absolute bottom-4 right-4 w-32 h-32 rounded-full bg-black/45 border-2 border-[#755b3e]/80 flex items-center justify-center touch-none">
+      <div id="joy-knob" class="w-14 h-14 rounded-full bg-gradient-to-br from-[#e8c476] to-[#8a602c] border-2 border-white/75 shadow-xl pointer-events-none"></div>
     </div>
   </div>
 
-  <!-- SCREEN 5: ARMORY MODAL -->
+  <!-- SCREEN 5: GEAR / INVENTORY MODAL (VISUALLY CHANGES OUTFIT & WEAPON!) -->
+  <div id="screen-gear" class="hidden fixed inset-0 bg-black/85 z-40 flex items-center justify-center p-3">
+    <div class="gothic-panel rounded-xl p-4 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between border-b border-[#3d3024] pb-2">
+        <div>
+          <div class="text-xs uppercase gothic-gold font-bold">Character Equipment &amp; Looted Gear</div>
+          <div class="text-[11px] text-[#9e8a72]">Equipping armor or weapons immediately changes your hero's outfit &amp; stats on the battlefield!</div>
+        </div>
+        <button id="btn-close-gear" class="px-4 py-1.5 rounded-lg bg-[#8a602c] text-white font-bold text-xs cursor-pointer">Resume &rarr;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs bg-[#0d0a11] p-2.5 rounded-lg border border-[#322820]">
+        <div><span class="text-[#9e8a72]">Equipped Weapon:</span> <b id="eq-weapon-name" class="text-amber-300"></b></div>
+        <div><span class="text-[#9e8a72]">Equipped Armor:</span> <b id="eq-armor-name" class="text-sky-300"></b></div>
+      </div>
+
+      <div id="gear-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: ARMORY MODAL -->
   <div id="screen-shop" class="hidden fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-4">
     <div class="gothic-panel rounded-xl p-4 w-full max-w-xl space-y-3">
       <div class="flex items-center justify-between border-b border-[#3d3024] pb-2">
@@ -240,23 +278,15 @@
         <button id="btn-close-shop" class="px-4 py-1.5 rounded-lg bg-[#8a602c] text-white font-bold text-xs cursor-pointer">Resume &rarr;</button>
       </div>
       <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <button id="up-atk" class="p-3 rounded-xl bg-[#120f16] border border-[#4a3b2c] text-left cursor-pointer">
-          <div class="font-bold">Weapon (+6 ATK)</div><div class="text-amber-400 font-mono">50 Shards</div>
-        </button>
-        <button id="up-hp" class="p-3 rounded-xl bg-[#120f16] border border-[#4a3b2c] text-left cursor-pointer">
-          <div class="font-bold">Armor (+35 HP / +2 DEF)</div><div class="text-amber-400 font-mono">50 Shards</div>
-        </button>
-        <button id="up-pot" class="p-3 rounded-xl bg-[#120f16] border border-[#4a3b2c] text-left cursor-pointer">
-          <div class="font-bold">Blood Potion (+1)</div><div class="text-amber-400 font-mono">30 Shards</div>
-        </button>
-        <button id="up-ad" class="p-3 rounded-xl bg-[#1a140e] border border-amber-500/60 text-left cursor-pointer">
-          <div class="font-bold text-amber-400">Supply Drop (+75)</div><div class="text-[#9e8a72]">2s Rewarded Ad</div>
-        </button>
+        <button id="up-atk" class="p-3 rounded-xl bg-[#120f16] border border-[#4a3b2c] text-left cursor-pointer"><div class="font-bold">Weapon (+6 ATK)</div><div class="text-amber-400 font-mono">50 Shards</div></button>
+        <button id="up-hp" class="p-3 rounded-xl bg-[#120f16] border border-[#4a3b2c] text-left cursor-pointer"><div class="font-bold">Armor (+35 HP / +2 DEF)</div><div class="text-amber-400 font-mono">50 Shards</div></button>
+        <button id="up-pot" class="p-3 rounded-xl bg-[#120f16] border border-[#4a3b2c] text-left cursor-pointer"><div class="font-bold">Blood Potion (+1)</div><div class="text-amber-400 font-mono">30 Shards</div></button>
+        <button id="up-ad" class="p-3 rounded-xl bg-[#1a140e] border border-amber-500/60 text-left cursor-pointer"><div class="font-bold text-amber-400">Supply Drop (+75)</div><div class="text-[#9e8a72]">2s Rewarded Ad</div></button>
       </div>
     </div>
   </div>
 
-  <!-- SCREEN 6: END -->
+  <!-- SCREEN 7: END -->
   <div id="screen-end" class="hidden fixed inset-0 bg-black/85 z-40 flex items-center justify-center p-4">
     <div class="gothic-panel rounded-xl p-6 max-w-md w-full text-center space-y-3">
       <h2 id="end-title" class="text-xl font-bold gothic-gold"></h2>
@@ -270,15 +300,28 @@
 
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor?.('#060508'); tg.setBackgroundColor?.('#060508'); } catch (e) {} }
+    if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor?.('#050407'); tg.setBackgroundColor?.('#050407'); } catch (e) {} }
     function haptic(type = 'light') { try { tg?.HapticFeedback?.impactOccurred?.(type); } catch (e) {} }
 
     const MAP_W = 2400, MAP_H = 1800, LEVELS_PER_STAGE = 40;
-    const SAVE_KEY = 'vanguard_arpg_v3';
+    const SAVE_KEY = 'vanguard_immortal_v4';
+
+    const LOOT_POOL = [
+      { id: 'w_silver', slot: 'weapon', name: 'G.I.A. Silver Blade', rarity: 'Common', weapon: 'blade', glow: '#e2e8f0', bonusAtk: 4, bonusDef: 0, bonusHp: 0 },
+      { id: 'w_obsidian', slot: 'weapon', name: 'Obsidian Greatblade', rarity: 'Rare', weapon: 'blade', glow: '#a855f7', bonusAtk: 11, bonusDef: 0, bonusHp: 0 },
+      { id: 'w_solar', slot: 'weapon', name: 'Core-Star Solar Spear', rarity: 'Legendary', weapon: 'spear', glow: '#fbbf24', bonusAtk: 19, bonusDef: 2, bonusHp: 20 },
+      { id: 'w_kinetic', slot: 'weapon', name: 'Titan Kinetic Gauntlets', rarity: 'Epic', weapon: 'gauntlets', glow: '#4ade80', bonusAtk: 15, bonusDef: 3, bonusHp: 0 },
+      { id: 'w_bow', slot: 'weapon', name: 'Matis-Karu Bone Bow', rarity: 'Rare', weapon: 'bow', glow: '#84cc16', bonusAtk: 12, bonusDef: 0, bonusHp: 0 },
+      { id: 'w_storm', slot: 'weapon', name: 'Andean Storm Staff', rarity: 'Epic', weapon: 'staff', glow: '#38bdf8', bonusAtk: 16, bonusDef: 0, bonusHp: 0 },
+      { id: 'a_tactical', slot: 'armor', name: 'Sector 7 Tactical Vest', rarity: 'Common', color: '#475569', cloak: '#1e293b', wings: false, bonusAtk: 0, bonusDef: 3, bonusHp: 20 },
+      { id: 'a_crimson', slot: 'armor', name: 'Blood-King Crimson Plate', rarity: 'Epic', color: '#dc2626', cloak: '#450a0a', wings: false, bonusAtk: 4, bonusDef: 7, bonusHp: 55 },
+      { id: 'a_void', slot: 'armor', name: 'Malakor Void-Mail', rarity: 'Legendary', color: '#9333ea', cloak: '#1e1b4b', wings: true, bonusAtk: 6, bonusDef: 9, bonusHp: 75 },
+      { id: 'a_sun', slot: 'armor', name: 'Sun-Warden Golden Armor', rarity: 'Legendary', color: '#eab308', cloak: '#7c2d12', wings: false, bonusAtk: 5, bonusDef: 8, bonusHp: 65 }
+    ];
 
     const HEROES = [
-      { id: 'victor', name: 'Victor Sterling', role: 'The Alpha', color: '#d8b26e', cloak: '#3a221d', glow: '#f59e0b', weapon: 'blade', wings: false, perk: 'lifesteal', hp: 170, atk: 28, def: 9, speed: 4.7, skills: ['Wolf Cleave', 'Wolf Pelt', 'Blood Frenzy', 'Alpha Nova'] },
-      { id: 'roxanne', name: 'Roxanne Steele', role: 'Kinetic Titan', color: '#4ade80', cloak: '#1b3324', glow: '#22c55e', weapon: 'gauntlets', wings: false, perk: 'thorns', hp: 230, atk: 24, def: 14, speed: 4.3, skills: ['Kinetic Slam', 'Iron Wall', 'Shock Dash', 'Seismic Ult'] },
+      { id: 'victor', name: 'Victor Sterling', role: 'The Alpha', color: '#d8b26e', cloak: '#3a221d', glow: '#f59e0b', weapon: 'blade', wings: false, perk: 'lifesteal', hp: 170, atk: 28, def: 9, speed: 4.8, skills: ['Wolf Cleave', 'Wolf Pelt', 'Blood Frenzy', 'Alpha Nova'] },
+      { id: 'roxanne', name: 'Roxanne Steele', role: 'Kinetic Titan', color: '#4ade80', cloak: '#1b3324', glow: '#22c55e', weapon: 'gauntlets', wings: false, perk: 'thorns', hp: 230, atk: 24, def: 14, speed: 4.4, skills: ['Kinetic Slam', 'Iron Wall', 'Shock Dash', 'Seismic Ult'] },
       { id: 'kael', name: 'Kael Aris', role: 'Andean Storm', color: '#60a5fa', cloak: '#18243b', glow: '#3b82f6', weapon: 'staff', wings: true, perk: 'regen', hp: 150, atk: 29, def: 7, speed: 5.0, skills: ['Chain Bolt', 'Static Shield', 'Plasma Dive', 'Storm Nova'] },
       { id: 'elara', name: 'Elara Vance', role: 'Quantum Phantom', color: '#38bdf8', cloak: '#122a38', glow: '#0ea5e9', weapon: 'staff', wings: false, perk: 'regen', hp: 155, atk: 26, def: 8, speed: 4.9, skills: ['Quantum Bolt', 'Astral Phase', 'Neural Surge', 'Chrono Lock'] },
       { id: 'kren', name: 'Kren', role: 'Shadow Tracker', color: '#a3e635', cloak: '#253019', glow: '#84cc16', weapon: 'bow', wings: false, perk: 'crit', hp: 160, atk: 28, def: 8, speed: 5.1, skills: ['Venom Volley', 'Camo Ward', 'Shadow Step', 'Rain of Bone'] },
@@ -286,31 +329,31 @@
     ];
 
     const REALMS = [
-      { name: 'Realm 1: Amazon Green Hell', floor: '#0d1710', tile1: '#142217', tile2: '#101c13', vein: '#266131', torch: '#ff8c24', fog: 'rgba(18,52,24,0.12)',
+      { name: 'Realm 1: Amazon Green Hell', floor: '#0b140d', tile1: '#142317', tile2: '#0f1b12', vein: '#276934', torch: '#ff8c24', fog: 'rgba(18,52,24,0.12)',
         mobs: ['Matis-Karu Scout', 'Venom Stalker', 'Stone Burrower'], miniBoss: 'Matis-Karu War-Chief', boss: 'Matis-Karu Blood-King',
         cutscene: [
           { sp: 'VICTOR STERLING', txt: 'The Amazon crust has split open. Beneath these weeping canopies lies the gateway to Aghartha.', bg: '#0b1e11', accent: '#4ade80', mood: 'rain' },
           { sp: 'KREN', txt: 'Stay in my footsteps. The Matis-Karu serve the Shadow-King now—and the jungle itself is a trap.', bg: '#161219', accent: '#d8b26e', mood: 'rain' }
         ] },
-      { name: 'Realm 2: The Ash-Forge', floor: '#190e0c', tile1: '#261613', tile2: '#1e110f', vein: '#ea580c', torch: '#ff5500', fog: 'rgba(90,25,10,0.15)',
+      { name: 'Realm 2: The Ash-Forge', floor: '#180d0b', tile1: '#281613', tile2: '#1f110e', vein: '#ea580c', torch: '#ff5500', fog: 'rgba(90,25,10,0.15)',
         mobs: ['Cinder-Bat', 'Forge-Sentinel', 'Magma-Hound'], miniBoss: 'Iron Furnace Warden', boss: 'Forge-Overlord',
         cutscene: [
           { sp: 'JAX MERCER', txt: 'Ambient temperature is pushing 140 degrees. We just breached Malakor’s subterranean ironworks.', bg: '#260e08', accent: '#fb923c', mood: 'embers' },
           { sp: 'ROXANNE STEELE', txt: 'Let those fifteen-foot Forge-Overlords swing first—I’ll redirect their hammers straight through their chests.', bg: '#1f100a', accent: '#4ade80', mood: 'embers' }
         ] },
-      { name: 'Realm 3: The Crystal-Maze', floor: '#100b1c', tile1: '#1a122e', tile2: '#140e24', vein: '#9333ea', torch: '#c084fc', fog: 'rgba(70,20,110,0.15)',
+      { name: 'Realm 3: The Crystal-Maze', floor: '#0f0a1b', tile1: '#1b1330', tile2: '#140e24', vein: '#9333ea', torch: '#c084fc', fog: 'rgba(70,20,110,0.15)',
         mobs: ['Crystal Husk', 'Deep Geomancer', 'Phantasm Shade'], miniBoss: 'Prismatic Arcanist', boss: 'Phantasm-Slayer Prime',
         cutscene: [
           { sp: 'ELARA VANCE', txt: 'The quantum field is fractured here. Every violet spire traps stolen human souls.', bg: '#170a2b', accent: '#c084fc', mood: 'crystals' },
           { sp: 'KAEL ARIS', txt: 'Don’t trust the reflections. I’ll shatter their mirrors from above.', bg: '#110a24', accent: '#60a5fa', mood: 'crystals' }
         ] },
-      { name: 'Realm 4: The Obsidian Bridge', floor: '#0a0b13', tile1: '#131626', tile2: '#0e101c', vein: '#4f46e5', torch: '#818cf8', fog: 'rgba(30,35,90,0.15)',
+      { name: 'Realm 4: The Obsidian Bridge', floor: '#090a12', tile1: '#131628', tile2: '#0e101d', vein: '#4f46e5', torch: '#818cf8', fog: 'rgba(30,35,90,0.15)',
         mobs: ['Void-Hound', 'Rift-Walker', 'Corrupted Merc'], miniBoss: 'Abyssal Captain', boss: 'Julian Cross',
         cutscene: [
           { sp: 'VICTOR STERLING', txt: 'Cross sold out Sector 7 and anchored Malakor’s escape. Ahead lies the Obsidian Bridge.', bg: '#0c0f24', accent: '#818cf8', mood: 'void' },
           { sp: 'VESPERA SOLIS', txt: 'The Shadow-King poisoned my sky and shattered our moons. Together, we break his traitor first.', bg: '#1a1224', accent: '#fbbf24', mood: 'void' }
         ] },
-      { name: 'Realm 5: The Star-Forge Bastion', floor: '#0f0911', tile1: '#1c1021', tile2: '#140b18', vein: '#e11d48', torch: '#fbbf24', fog: 'rgba(85,15,40,0.15)',
+      { name: 'Realm 5: The Star-Forge Bastion', floor: '#0e0810', tile1: '#1c1021', tile2: '#140b18', vein: '#e11d48', torch: '#fbbf24', fog: 'rgba(85,15,40,0.15)',
         mobs: ['Forge-Born Husk', 'Veil-Drake', 'Void-General'], miniBoss: 'Void-General Supreme', boss: 'Lord Malakor',
         cutscene: [
           { sp: 'LORD MALAKOR', txt: 'You crawled across worlds, little mortals. Watch as I drain the Core-Star and drop this realm onto Earth!', bg: '#220918', accent: '#f43f5e', mood: 'star' },
@@ -319,6 +362,7 @@
     ];
 
     const $ = (id) => document.getElementById(id);
+    const introCanvas = $('intro-canvas'), introCtx = introCanvas.getContext('2d');
     const canvas = $('game-canvas'), ctx = canvas.getContext('2d');
     const csCanvas = $('cutscene-canvas'), csCtx = csCanvas.getContext('2d');
 
@@ -328,17 +372,65 @@
       canvas.width = Math.max(640, Math.floor(w * dpr));
       canvas.height = Math.max(360, Math.floor(h * dpr));
       csCanvas.width = canvas.width; csCanvas.height = canvas.height;
+      introCanvas.width = canvas.width; introCanvas.height = canvas.height;
     }
     window.addEventListener('resize', resizeCanvases);
     resizeCanvases();
 
     let state = {
+      introRunning: true, introTick: 0,
       running: false, csRunning: false, csIdx: 0, csSlides: [], csOnDone: null, csTick: 0,
       hero: null, stageIdx: 0, subLevel: 1, shards: 120, lvl: 1, pots: 3,
+      inventory: [], equippedWeapon: null, equippedArmor: null,
       p: null, enemies: [], projectiles: [], particles: [], slashArcs: [], floaters: [], loots: [], decals: [],
       pillars: [], torches: [], portal: null,
       keys: {}, joyVec: { x: 0, y: 0 },
       camX: 0, camY: 0, shakeMag: 0, tick: 0, editorReturnTo: 'select'
+    };
+
+    // ANIMATED INTRO VIDEO LOOP ON TITLE SCREEN
+    function introLoop() {
+      if (!state.introRunning) return;
+      state.introTick++;
+      const w = introCanvas.width, h = introCanvas.height, t = state.introTick;
+      const g = introCtx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#12091c'); g.addColorStop(0.55, '#09060d'); g.addColorStop(1, '#040306');
+      introCtx.fillStyle = g; introCtx.fillRect(0, 0, w, h);
+
+      // Pulsing Chained Core-Star & Obsidian Citadel Silhouette
+      introCtx.save();
+      introCtx.globalCompositeOperation = 'lighter';
+      const sunY = h * 0.36 + Math.sin(t * 0.02) * 8;
+      const rg = introCtx.createRadialGradient(w/2, sunY, 10, w/2, sunY, h * 0.42);
+      rg.addColorStop(0, 'rgba(245, 158, 11, 0.55)');
+      rg.addColorStop(0.4, 'rgba(147, 51, 234, 0.3)');
+      rg.addColorStop(1, 'transparent');
+      introCtx.fillStyle = rg; introCtx.beginPath(); introCtx.arc(w/2, sunY, h * 0.42, 0, Math.PI * 2); introCtx.fill();
+      introCtx.restore();
+
+      // Citadel Spires Silhouette
+      introCtx.fillStyle = '#07050a';
+      introCtx.beginPath();
+      introCtx.moveTo(w*0.35, h); introCtx.lineTo(w*0.42, h*0.38); introCtx.lineTo(w*0.46, h*0.48);
+      introCtx.lineTo(w*0.5, h*0.22); introCtx.lineTo(w*0.54, h*0.48); introCtx.lineTo(w*0.58, h*0.38);
+      introCtx.lineTo(w*0.65, h); introCtx.closePath(); introCtx.fill();
+
+      // Rising Embers
+      for (let i = 0; i < 48; i++) {
+        const ex = (i * 131 + Math.sin(t*0.02 + i)*25) % w;
+        const ey = (h - ((t * 1.6 + i * 43) % h));
+        introCtx.fillStyle = i % 3 === 0 ? 'rgba(192,132,252,0.55)' : 'rgba(251,191,36,0.65)';
+        introCtx.beginPath(); introCtx.arc(ex, ey, 1.5 + (i%3), 0, Math.PI*2); introCtx.fill();
+      }
+      requestAnimationFrame(introLoop);
+    }
+    requestAnimationFrame(introLoop);
+
+    $('btn-enter-game').onclick = () => {
+      haptic('medium');
+      state.introRunning = false;
+      $('screen-intro').classList.add('hidden');
+      $('screen-select').classList.remove('hidden');
     };
 
     function saveGame() {
@@ -346,6 +438,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         hero: state.hero, stageIdx: state.stageIdx, subLevel: state.subLevel,
         shards: state.shards, lvl: state.lvl, pots: state.pots,
+        inventory: state.inventory, equippedWeapon: state.equippedWeapon, equippedArmor: state.equippedArmor,
         stats: { maxHp: state.p.maxHp, hp: state.p.hp, atk: state.p.atk, def: state.p.def, speed: state.p.speed }
       }));
     }
@@ -357,7 +450,10 @@
         $('continue-info').textContent = `${s.hero.name} (LVL ${s.lvl}) — Realm ${s.stageIdx + 1}/5, Level ${s.subLevel}/40 • ${s.shards} Shards`;
         $('continue-banner').classList.remove('hidden');
         $('btn-continue').onclick = () => {
-          state.hero = s.hero; initPlayer(s.hero, s.stats);
+          state.hero = s.hero; state.inventory = s.inventory || [LOOT_POOL[0], LOOT_POOL[6]];
+          state.equippedWeapon = s.equippedWeapon || state.inventory[0];
+          state.equippedArmor = s.equippedArmor || state.inventory[1];
+          initPlayer(s.hero, s.stats);
           state.stageIdx = s.stageIdx; state.subLevel = s.subLevel; state.shards = s.shards; state.lvl = s.lvl; state.pots = s.pots;
           enterRealmWithCutscene();
         };
@@ -381,7 +477,13 @@
           </div>
         `;
         b.querySelector('.btn-play').onclick = () => {
-          state.hero = JSON.parse(JSON.stringify(h)); initPlayer(state.hero);
+          const customName = $('custom-hero-name').value.trim();
+          state.hero = JSON.parse(JSON.stringify(h));
+          if (customName) state.hero.name = customName;
+          state.inventory = [JSON.parse(JSON.stringify(LOOT_POOL[0])), JSON.parse(JSON.stringify(LOOT_POOL[6]))];
+          state.equippedWeapon = state.inventory[0];
+          state.equippedArmor = state.inventory[1];
+          initPlayer(state.hero);
           state.stageIdx = 0; state.subLevel = 1; state.shards = 120; state.lvl = 1; state.pots = 3;
           saveGame(); enterRealmWithCutscene();
         };
@@ -390,14 +492,60 @@
       });
     }
 
+    // GEAR / INVENTORY MODAL (VISUALLY CHANGES HERO OUTFIT & WEAPON!)
+    function openGear() {
+      state.running = false;
+      $('screen-gear').classList.remove('hidden');
+      renderGearList();
+    }
+    function renderGearList() {
+      $('eq-weapon-name').textContent = state.equippedWeapon ? state.equippedWeapon.name : 'Default';
+      $('eq-armor-name').textContent = state.equippedArmor ? state.equippedArmor.name : 'Default';
+      const list = $('gear-list'); list.innerHTML = '';
+      state.inventory.forEach((item, idx) => {
+        const isEq = (state.equippedWeapon && state.equippedWeapon.id === item.id) || (state.equippedArmor && state.equippedArmor.id === item.id);
+        const col = item.rarity === 'Legendary' ? 'text-amber-400 border-amber-500/60' : item.rarity === 'Epic' ? 'text-purple-300 border-purple-500/60' : item.rarity === 'Rare' ? 'text-sky-300 border-sky-500/60' : 'text-[#d6cbb8] border-[#4a3b2c]';
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-xl bg-[#110d15] border ${col} flex items-center justify-between gap-2`;
+        card.innerHTML = `
+          <div>
+            <div class="font-bold">${item.name}</div>
+            <div class="text-[11px] text-[#9e8a72]">${item.rarity} ${item.slot.toUpperCase()} • +${item.bonusAtk} ATK, +${item.bonusDef} DEF, +${item.bonusHp} HP</div>
+          </div>
+          <button class="px-3 py-1.5 rounded-lg ${isEq ? 'bg-emerald-800 text-white' : 'bg-[#8a602c] text-white'} font-bold text-xs cursor-pointer">
+            ${isEq ? 'Equipped' : 'Equip'}
+          </button>
+        `;
+        card.querySelector('button').onclick = () => { equipItem(item); renderGearList(); };
+        list.appendChild(card);
+      });
+    }
+    function equipItem(item) {
+      haptic('medium');
+      if (item.slot === 'weapon') {
+        state.equippedWeapon = item;
+        state.hero.weapon = item.weapon;
+        state.hero.glow = item.glow;
+        state.p.range = (item.weapon === 'pistols' || item.weapon === 'bow' || item.weapon === 'staff') ? 275 : item.weapon === 'spear' ? 128 : 88;
+      } else {
+        state.equippedArmor = item;
+        state.hero.color = item.color;
+        state.hero.cloak = item.cloak;
+        state.hero.wings = !!item.wings;
+      }
+      saveGame();
+    }
+    $('btn-gear').onclick = openGear;
+    $('btn-close-gear').onclick = () => { $('screen-gear').classList.add('hidden'); state.running = true; requestAnimationFrame(loop); };
+
     // HERO EDITOR
     $('ed-base').innerHTML = HEROES.map(h => `<option value="${h.id}">${h.name} (${h.role})</option>`).join('');
     let editingHero = null;
     function openEditor(heroObj, returnTo) {
       state.running = false; state.editorReturnTo = returnTo; editingHero = JSON.parse(JSON.stringify(heroObj));
-      ['screen-select', 'screen-game', 'screen-shop'].forEach(id => $(id).classList.add('hidden'));
+      ['screen-select', 'screen-game', 'screen-shop', 'screen-gear'].forEach(id => $(id).classList.add('hidden'));
       $('screen-editor').classList.remove('hidden');
-      $('ed-name').value = editingHero.name; $('ed-base').value = editingHero.id;
+      $('ed-name').value = $('custom-hero-name').value.trim() || editingHero.name; $('ed-base').value = editingHero.id;
       $('ed-col-armor').value = editingHero.color; $('ed-col-cloak').value = editingHero.cloak; $('ed-col-glow').value = editingHero.glow;
       $('ed-weapon').value = editingHero.weapon; $('ed-perk').value = editingHero.perk; $('ed-wings').checked = !!editingHero.wings;
       $('ed-sl-hp').value = editingHero.hp; $('ed-sl-atk').value = editingHero.atk; $('ed-sl-def').value = editingHero.def; $('ed-sl-spd').value = editingHero.speed;
@@ -409,8 +557,7 @@
     }
     ['ed-sl-hp', 'ed-sl-atk', 'ed-sl-def', 'ed-sl-spd'].forEach(id => $(id).addEventListener('input', syncEditorReadouts));
     $('ed-base').onchange = () => {
-      const base = HEROES.find(h => h.id === $('ed-base').value);
-      if (!base) return;
+      const base = HEROES.find(h => h.id === $('ed-base').value); if (!base) return;
       editingHero.id = base.id; editingHero.skills = [...base.skills];
       $('ed-col-armor').value = base.color; $('ed-col-cloak').value = base.cloak; $('ed-col-glow').value = base.glow;
       $('ed-weapon').value = base.weapon; $('ed-perk').value = base.perk; $('ed-wings').checked = !!base.wings;
@@ -425,9 +572,11 @@
       if (state.editorReturnTo === 'game' && state.p) {
         state.p.maxHp = Math.max(state.p.maxHp, editingHero.hp); state.p.hp = state.p.maxHp;
         state.p.atk = editingHero.atk; state.p.def = editingHero.def; state.p.speed = editingHero.speed;
-        state.p.range = (editingHero.weapon === 'pistols' || editingHero.weapon === 'bow' || editingHero.weapon === 'staff') ? 270 : editingHero.weapon === 'spear' ? 125 : 85;
+        state.p.range = (editingHero.weapon === 'pistols' || editingHero.weapon === 'bow' || editingHero.weapon === 'staff') ? 275 : editingHero.weapon === 'spear' ? 128 : 88;
         saveGame(); launchGame();
       } else {
+        state.inventory = [JSON.parse(JSON.stringify(LOOT_POOL[0])), JSON.parse(JSON.stringify(LOOT_POOL[6]))];
+        state.equippedWeapon = state.inventory[0]; state.equippedArmor = state.inventory[1];
         initPlayer(state.hero); state.stageIdx = 0; state.subLevel = 1; state.shards = 120; state.lvl = 1; state.pots = 3;
         saveGame(); enterRealmWithCutscene();
       }
@@ -441,7 +590,7 @@
     $('btn-editor').onclick = () => openEditor(state.hero, 'game');
 
     function initPlayer(h, savedStats) {
-      const range = (h.weapon === 'pistols' || h.weapon === 'bow' || h.weapon === 'staff') ? 270 : h.weapon === 'spear' ? 125 : 85;
+      const range = (h.weapon === 'pistols' || h.weapon === 'bow' || h.weapon === 'staff') ? 275 : h.weapon === 'spear' ? 128 : 88;
       state.p = {
         x: MAP_W / 2, y: MAP_H / 2, vx: 0, vy: 0, r: 22, angle: 0,
         walkPhase: 0, swingAnim: 0, invuln: 0, frenzy: 0, shield: 0,
@@ -452,10 +601,14 @@
       };
     }
 
+    function getEffAtk() { return state.p.atk + (state.equippedWeapon?.bonusAtk || 0) + (state.equippedArmor?.bonusAtk || 0); }
+    function getEffDef() { return state.p.def + (state.equippedWeapon?.bonusDef || 0) + (state.equippedArmor?.bonusDef || 0); }
+    function getEffMaxHp() { return state.p.maxHp + (state.equippedWeapon?.bonusHp || 0) + (state.equippedArmor?.bonusHp || 0); }
+
     // CINEMATIC CUTSCENES
     function playCutscene(slides, onDone) {
       state.running = false; state.csRunning = true; state.csSlides = slides; state.csIdx = 0; state.csTick = 0; state.csOnDone = onDone;
-      ['screen-select', 'screen-game', 'screen-shop', 'screen-end'].forEach(id => $(id).classList.add('hidden'));
+      ['screen-select', 'screen-game', 'screen-shop', 'screen-end', 'screen-gear'].forEach(id => $(id).classList.add('hidden'));
       $('screen-cutscene').classList.remove('hidden');
       $('cs-speaker').textContent = slides[0].sp; $('cs-text').textContent = slides[0].txt;
       requestAnimationFrame(csLoop);
@@ -501,7 +654,7 @@
 
     function launchGame() {
       resizeCanvases();
-      ['screen-select', 'screen-shop', 'screen-end', 'screen-editor'].forEach(id => $(id).classList.add('hidden'));
+      ['screen-select', 'screen-shop', 'screen-end', 'screen-editor', 'screen-gear'].forEach(id => $(id).classList.add('hidden'));
       $('screen-game').classList.remove('hidden');
       setupLevel();
       if (!state.running) { state.running = true; requestAnimationFrame(loop); }
@@ -536,7 +689,6 @@
         state.enemies.push({ name: isBoss ? realm.boss : realm.miniBoss, x: MAP_W / 2 + 420, y: MAP_H / 2 - 260, vx: 0, vy: 0, walkPhase: 0, r: isBoss ? 40 : 30, hp: bhp, maxHp: bhp, atk: Math.round((11 + globalLvl * 0.4) * (isBoss ? 1.5 : 1.25)), speed: isBoss ? 2.5 : 2.2, boss: true, frozen: 0, flash: 0, atkCd: 0, angle: 0 });
       }
 
-      $('map-title').textContent = `${realm.name} • ${state.subLevel}/40`;
       $('s1-name').textContent = h.skills[0]; $('s2-name').textContent = h.skills[1];
       $('s3-name').textContent = h.skills[2]; $('s4-name').textContent = h.skills[3];
       $('hud-hero-name').textContent = h.name;
@@ -544,14 +696,9 @@
       updateHUD();
     }
 
-    // AUTO-AIM AT NEAREST ENEMY ON MOBILE
     function autoAim() {
-      const p = state.p;
-      let best = null, bestD = 520;
-      for (const e of state.enemies) {
-        const d = Math.hypot(e.x - p.x, e.y - p.y);
-        if (d < bestD) { bestD = d; best = e; }
-      }
+      const p = state.p; let best = null, bestD = 540;
+      for (const e of state.enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bestD) { bestD = d; best = e; } }
       if (best) p.angle = Math.atan2(best.y - p.y, best.x - p.x);
     }
 
@@ -566,10 +713,9 @@
     function doBasicAttack() {
       const p = state.p, h = state.hero;
       if (p.cdBasic > 0) return;
-      autoAim();
-      p.cdBasic = 16; p.swingAnim = 12; haptic('light');
+      autoAim(); p.cdBasic = 16; p.swingAnim = 12; haptic('light');
       p.energy = Math.min(p.maxEnergy, p.energy + 12);
-      const dmg = Math.round(p.atk * (p.frenzy > 0 ? 1.45 : 1));
+      const dmg = Math.round(getEffAtk() * (p.frenzy > 0 ? 1.45 : 1));
       if (p.range > 140) {
         p.vx -= Math.cos(p.angle) * 1.6; p.vy -= Math.sin(p.angle) * 1.6;
         state.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(p.angle) * 14, vy: Math.sin(p.angle) * 14, dmg, color: h.glow, life: 36, r: 7 });
@@ -581,30 +727,28 @@
     }
 
     function doSkill(slot) {
-      const p = state.p, h = state.hero;
-      const costs = [20, 30, 35, 55], cds = [45, 90, 80, 140];
-      const cdKey = `cd${slot}`;
+      const p = state.p, h = state.hero, atk = getEffAtk();
+      const costs = [20, 30, 35, 55], cds = [45, 90, 80, 140], cdKey = `cd${slot}`;
       if (p[cdKey] > 0 || p.energy < costs[slot - 1]) return;
-      autoAim();
-      p.energy -= costs[slot - 1]; p[cdKey] = cds[slot - 1]; p.swingAnim = 14;
+      autoAim(); p.energy -= costs[slot - 1]; p[cdKey] = cds[slot - 1]; p.swingAnim = 14;
       haptic(slot === 4 ? 'heavy' : 'medium');
       if (slot === 1) {
         if (p.range > 140) {
-          for (let off of [-0.22, 0, 0.22]) state.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(p.angle + off) * 14, vy: Math.sin(p.angle + off) * 14, dmg: Math.round(p.atk * 1.45), color: h.glow, life: 42, r: 9 });
+          for (let off of [-0.22, 0, 0.22]) state.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(p.angle + off) * 14, vy: Math.sin(p.angle + off) * 14, dmg: Math.round(atk * 1.45), color: h.glow, life: 42, r: 9 });
         } else {
           state.shakeMag = 6; state.slashArcs.push({ x: p.x, y: p.y, ang: p.angle, r: 140, color: h.glow, life: 14, full: true });
-          spawnParticles(p.x, p.y, h.glow, 22, 5.5); hitRadius(p.x, p.y, 145, Math.round(p.atk * 1.7));
+          spawnParticles(p.x, p.y, h.glow, 22, 5.5); hitRadius(p.x, p.y, 145, Math.round(atk * 1.7));
         }
       } else if (slot === 2) {
-        p.shield = 180; const heal = Math.round(p.maxHp * 0.2); p.hp = Math.min(p.maxHp, p.hp + heal);
+        p.shield = 180; const heal = Math.round(getEffMaxHp() * 0.2); p.hp = Math.min(getEffMaxHp(), p.hp + heal);
         spawnParticles(p.x, p.y, '#38bdf8', 22, 4); addFloat(p.x, p.y - 30, `SHIELD +${heal}`, '#38bdf8');
       } else if (slot === 3) {
         p.frenzy = 220; p.vx += Math.cos(p.angle) * 12; p.vy += Math.sin(p.angle) * 12;
         state.shakeMag = 8; spawnParticles(p.x, p.y, '#c084fc', 24, 6);
-        hitRadius(p.x, p.y, 155, Math.round(p.atk * 1.8)); addFloat(p.x, p.y - 30, 'FRENZY!', '#c084fc');
+        hitRadius(p.x, p.y, 155, Math.round(atk * 1.8)); addFloat(p.x, p.y - 30, 'FRENZY!', '#c084fc');
       } else if (slot === 4) {
         state.shakeMag = 15; state.slashArcs.push({ x: p.x, y: p.y, ang: 0, r: 240, color: h.glow, life: 20, full: true });
-        spawnParticles(p.x, p.y, h.glow, 48, 8.5); hitRadius(p.x, p.y, 245, Math.round(p.atk * 2.9));
+        spawnParticles(p.x, p.y, h.glow, 48, 8.5); hitRadius(p.x, p.y, 245, Math.round(atk * 2.9));
         state.enemies.forEach(e => { if (Math.hypot(e.x - p.x, e.y - p.y) < 250) e.frozen = 110; });
       }
     }
@@ -617,9 +761,9 @@
     }
 
     function usePotion() {
-      const p = state.p; if (state.pots <= 0 || p.hp >= p.maxHp) return;
+      const p = state.p, maxHp = getEffMaxHp(); if (state.pots <= 0 || p.hp >= maxHp) return;
       state.pots--; haptic('medium');
-      const heal = Math.round(p.maxHp * 0.5); p.hp = Math.min(p.maxHp, p.hp + heal);
+      const heal = Math.round(maxHp * 0.5); p.hp = Math.min(maxHp, p.hp + heal);
       spawnParticles(p.x, p.y, '#ef4444', 18, 4); addFloat(p.x, p.y - 28, `+${heal} HP`, '#4ade80');
     }
 
@@ -643,12 +787,17 @@
       if (crit) state.shakeMag = Math.max(state.shakeMag, 4.5);
       spawnParticles(e.x, e.y, '#ef4444', 9, 3.5);
       addFloat(e.x, e.y - 26, crit ? `CRIT ${dmg}!` : `${dmg}`, crit ? '#fbbf24' : '#ffffff');
-      if (state.hero.perk === 'lifesteal') state.p.hp = Math.min(state.p.maxHp, state.p.hp + Math.max(3, Math.round(dmg * 0.18)));
+      if (state.hero.perk === 'lifesteal') state.p.hp = Math.min(getEffMaxHp(), state.p.hp + Math.max(3, Math.round(dmg * 0.18)));
       if (e.hp <= 0) {
         if (state.decals.length < 60) state.decals.push({ x: e.x, y: e.y, r: 16 + Math.random() * 12 });
         spawnParticles(e.x, e.y, '#d8b26e', 18, 4.5);
         state.loots.push({ x: e.x, y: e.y, type: 'shard', val: e.boss ? 45 : 8 + state.stageIdx * 3 });
         if (Math.random() < 0.35) state.loots.push({ x: e.x + 18, y: e.y + 8, type: 'orb', val: 25 });
+        // Drop Equipment Loot (Rare / Epic / Legendary Gear!)
+        if (e.boss || Math.random() < 0.22) {
+          const item = LOOT_POOL[Math.floor(Math.random() * LOOT_POOL.length)];
+          state.loots.push({ x: e.x - 16, y: e.y + 12, type: 'gear', item });
+        }
       }
     }
 
@@ -668,7 +817,7 @@
       const maxSpd = p.speed * (p.frenzy > 0 ? 1.25 : 1);
       if (Math.hypot(ix, iy) > 0.08) {
         const len = Math.hypot(ix, iy);
-        p.vx += (ix / len) * 1.3; p.vy += (iy / len) * 1.3;
+        p.vx += (ix / len) * 1.35; p.vy += (iy / len) * 1.35;
         p.angle = Math.atan2(iy, ix);
       }
 
@@ -693,16 +842,14 @@
 
       state.enemies = state.enemies.filter(e => e.hp > 0);
       let activeBoss = null;
-      // Enemy Separation Physics so they never stack into one blob!
       for (let i = 0; i < state.enemies.length; i++) {
-        const e = state.enemies[i];
-        if (e.boss) activeBoss = e;
+        const e = state.enemies[i]; if (e.boss) activeBoss = e;
         if (e.flash > 0) e.flash--; if (e.atkCd > 0) e.atkCd--;
         e.vx *= 0.8; e.vy *= 0.8;
         for (let j = i + 1; j < state.enemies.length; j++) {
-          const o = state.enemies[j], dx = e.x - o.x, dy = e.y - o.y, dist = Math.hypot(dx, dy), minD = e.r + o.r + 8;
+          const o = state.enemies[j], dx = e.x - o.x, dy = e.y - o.y, dist = Math.hypot(dx, dy), minD = e.r + o.r + 10;
           if (dist > 0 && dist < minD) {
-            const push = (minD - dist) * 0.08;
+            const push = (minD - dist) * 0.09;
             e.vx += (dx / dist) * push; e.vy += (dy / dist) * push;
             o.vx -= (dx / dist) * push; o.vy -= (dy / dist) * push;
           }
@@ -714,7 +861,7 @@
           e.vx += (dx / d) * (e.speed * 0.25); e.vy += (dy / d) * (e.speed * 0.25); e.walkPhase += 0.22;
         } else if (d <= e.r + p.r + 14 && e.atkCd === 0 && p.invuln === 0) {
           e.atkCd = 48;
-          const effDef = p.def + (p.shield > 0 ? 12 : 0), dmg = Math.max(3, e.atk - Math.floor(effDef * 0.55));
+          const effDef = getEffDef() + (p.shield > 0 ? 12 : 0), dmg = Math.max(3, e.atk - Math.floor(effDef * 0.55));
           p.hp = Math.max(0, p.hp - dmg); p.flash = 8; state.shakeMag = 5; haptic('medium');
           if (state.hero.perk === 'thorns') e.hp -= Math.round(dmg * 0.4);
           addFloat(p.x, p.y - 26, `-${dmg}`, '#ef4444');
@@ -731,10 +878,14 @@
       } else $('boss-hud').classList.add('hidden');
 
       state.loots = state.loots.filter(l => {
-        if (Math.hypot(l.x - p.x, l.y - p.y) < 46) {
+        if (Math.hypot(l.x - p.x, l.y - p.y) < 48) {
           haptic('light');
           if (l.type === 'shard') { state.shards += l.val; addFloat(p.x, p.y - 30, `+${l.val} Shards`, '#fbbf24'); }
-          else { p.hp = Math.min(p.maxHp, p.hp + l.val); addFloat(p.x, p.y - 30, `+${l.val} HP`, '#4ade80'); }
+          else if (l.type === 'orb') { p.hp = Math.min(getEffMaxHp(), p.hp + l.val); addFloat(p.x, p.y - 30, `+${l.val} HP`, '#4ade80'); }
+          else if (l.type === 'gear') {
+            if (!state.inventory.some(it => it.id === l.item.id)) state.inventory.push(JSON.parse(JSON.stringify(l.item)));
+            addFloat(p.x, p.y - 34, `LOOT: ${l.item.name}!`, '#c084fc');
+          }
           return false;
         }
         return true;
@@ -750,8 +901,7 @@
       state.particles = state.particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.life--; return pt.life > 0; });
       state.floaters = state.floaters.filter(fl => { fl.y -= 0.75; fl.life--; return fl.life > 0; });
 
-      // Zoomed-in Camera (1.35x world zoom for crisp detail on phone!)
-      const zoom = 1.35, viewW = canvas.width / zoom, viewH = canvas.height / zoom;
+      const zoom = 1.38, viewW = canvas.width / zoom, viewH = canvas.height / zoom;
       const targetCamX = Math.max(0, Math.min(MAP_W - viewW, p.x - viewW / 2));
       const targetCamY = Math.max(0, Math.min(MAP_H - viewH, p.y - viewH / 2));
       state.camX += (targetCamX - state.camX) * 0.16; state.camY += (targetCamY - state.camY) * 0.16;
@@ -760,74 +910,85 @@
 
     function advanceLevel() {
       state.lvl += 1; state.p.atk += 2; state.p.def += 1; state.p.maxHp += 10;
-      state.p.hp = Math.min(state.p.maxHp, state.p.hp + Math.round(state.p.maxHp * 0.3));
+      state.p.hp = Math.min(getEffMaxHp(), state.p.hp + Math.round(getEffMaxHp() * 0.3));
       if (state.subLevel < LEVELS_PER_STAGE) { state.subLevel += 1; saveGame(); setupLevel(); }
-      else if (state.stageIdx < REALMS.length - 1) { state.stageIdx += 1; state.subLevel = 1; state.p.hp = state.p.maxHp; saveGame(); enterRealmWithCutscene(); }
+      else if (state.stageIdx < REALMS.length - 1) { state.stageIdx += 1; state.subLevel = 1; state.p.hp = getEffMaxHp(); saveGame(); enterRealmWithCutscene(); }
       else { state.running = false; localStorage.removeItem(SAVE_KEY); showEnd(true); }
     }
 
     function drawDetailedHero(p, h) {
       ctx.save(); ctx.translate(p.x, p.y);
       if (p.invuln > 0) ctx.globalAlpha = 0.5;
-      if (p.shield > 0) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.stroke(); }
-      if (p.frenzy > 0) { ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 34 + Math.sin(state.tick*0.4)*3, 0, Math.PI * 2); ctx.stroke(); }
+      if (p.shield > 0) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke(); }
+      if (p.frenzy > 0) { ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 36 + Math.sin(state.tick*0.4)*3, 0, Math.PI * 2); ctx.stroke(); }
 
-      ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.beginPath(); ctx.ellipse(0, 16, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
-      const stride = Math.sin(p.walkPhase) * 8;
-      ctx.fillStyle = '#1f1b24';
-      ctx.beginPath(); ctx.arc(-7, 11 + stride, 5.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(7, 11 - stride, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.beginPath(); ctx.ellipse(0, 17, 23, 11, 0, 0, Math.PI * 2); ctx.fill();
+      const stride = Math.sin(p.walkPhase) * 8.5;
+      ctx.fillStyle = '#1b1720';
+      ctx.beginPath(); ctx.arc(-7, 12 + stride, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7, 12 - stride, 5.5, 0, Math.PI * 2); ctx.fill();
 
       ctx.rotate(p.angle);
       if (h.wings) {
         const flap = Math.sin(state.tick * 0.25) * 10;
-        ctx.fillStyle = '#111827';
-        ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-32, -28 + flap); ctx.lineTo(-14, -4); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(-32, 28 - flap); ctx.lineTo(-14, 4); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-34, -30 + flap); ctx.lineTo(-14, -4); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(-34, 30 - flap); ctx.lineTo(-14, 4); ctx.fill();
       }
+      // Flowing Cloak (changes with equipped armor!)
       ctx.fillStyle = h.cloak;
-      ctx.beginPath(); ctx.moveTo(-4, -14); ctx.lineTo(-26 - Math.abs(stride)*0.4, 0); ctx.lineTo(-4, 14); ctx.closePath(); ctx.fill();
-      // Pauldrons + Torso
-      ctx.fillStyle = p.flash > 0 ? '#ef4444' : h.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(0, 0, 14, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e5d5c3'; ctx.beginPath(); ctx.arc(3, 0, 9, 0, Math.PI * 2); ctx.fill();
-      // Glowing eyes
-      ctx.fillStyle = h.glow; ctx.fillRect(8, -4, 3, 2.5); ctx.fillRect(8, 1.5, 3, 2.5);
+      ctx.beginPath(); ctx.moveTo(-4, -15); ctx.lineTo(-28 - Math.abs(stride)*0.4, 0); ctx.lineTo(-4, 15); ctx.closePath(); ctx.fill();
 
-      const swingRot = p.swingAnim > 0 ? Math.sin((p.swingAnim / 12) * Math.PI) * 1.2 : 0;
+      // Armored Pauldrons + Chestplate (changes with equipped armor!)
+      ctx.fillStyle = p.flash > 0 ? '#ef4444' : h.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, 15, 19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e5d5c3'; ctx.beginPath(); ctx.arc(3, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = h.glow; ctx.fillRect(8, -4.5, 3.5, 2.8); ctx.fillRect(8, 1.7, 3.5, 2.8);
+
+      // Distinct Equipped Weapon Rendering!
+      const swingRot = p.swingAnim > 0 ? Math.sin((p.swingAnim / 12) * Math.PI) * 1.25 : 0;
       ctx.rotate(swingRot);
-      ctx.strokeStyle = h.glow; ctx.lineWidth = h.weapon === 'gauntlets' ? 7 : 4.5;
-      ctx.beginPath(); ctx.moveTo(10, 9); ctx.lineTo(h.weapon === 'spear' ? 44 : 32, 4); ctx.stroke();
+      ctx.strokeStyle = h.glow;
+      if (h.weapon === 'spear') {
+        ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-6, 10); ctx.lineTo(48, 4); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(48, 4); ctx.lineTo(38, 0); ctx.lineTo(38, 8); ctx.fill();
+      } else if (h.weapon === 'bow') {
+        ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(10, 0, 16, -1.1, 1.1); ctx.stroke();
+      } else if (h.weapon === 'gauntlets') {
+        ctx.fillStyle = h.glow; ctx.fillRect(10, -14, 10, 8); ctx.fillRect(10, 6, 10, 8);
+      } else if (h.weapon === 'pistols') {
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(10, -12, 14, 4); ctx.fillRect(10, 8, 14, 4);
+      } else if (h.weapon === 'staff') {
+        ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(6, 10); ctx.lineTo(36, 4); ctx.stroke();
+        ctx.fillStyle = h.glow; ctx.beginPath(); ctx.arc(38, 4, 6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(10, 9); ctx.lineTo(36, 4); ctx.stroke();
+      }
       ctx.restore();
     }
 
     function drawDetailedEnemy(e) {
       ctx.save(); ctx.translate(e.x, e.y);
       const bob = Math.sin(e.walkPhase) * 2.5;
-      ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.beginPath(); ctx.ellipse(0, e.r * 0.7, e.r * 1.05, e.r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-
+      ctx.fillStyle = 'rgba(0,0,0,0.68)'; ctx.beginPath(); ctx.ellipse(0, e.r * 0.72, e.r * 1.08, e.r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.translate(0, bob); ctx.rotate(e.angle);
-      // Spiked Shoulders
       ctx.fillStyle = e.flash > 0 ? '#ffffff' : e.frozen > 0 ? '#38bdf8' : e.boss ? '#7f1d1d' : '#3b1566';
       ctx.strokeStyle = e.boss ? '#fbbf24' : '#160d24'; ctx.lineWidth = e.boss ? 3 : 2;
-      ctx.beginPath(); ctx.ellipse(0, 0, e.r * 0.85, e.r * 1.08, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Horns
+      ctx.beginPath(); ctx.ellipse(0, 0, e.r * 0.85, e.r * 1.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = e.boss ? '#fbbf24' : '#a8a29e';
-      ctx.beginPath(); ctx.moveTo(4, -e.r*0.6); ctx.lineTo(14, -e.r*1.15); ctx.lineTo(-2, -e.r*0.4); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(4, e.r*0.6); ctx.lineTo(14, e.r*1.15); ctx.lineTo(-2, e.r*0.4); ctx.fill();
-      // Glowing Monster Eyes & Weapon
+      ctx.beginPath(); ctx.moveTo(4, -e.r*0.6); ctx.lineTo(15, -e.r*1.18); ctx.lineTo(-2, -e.r*0.4); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(4, e.r*0.6); ctx.lineTo(15, e.r*1.18); ctx.lineTo(-2, e.r*0.4); ctx.fill();
       ctx.fillStyle = '#ef4444'; ctx.fillRect(e.r*0.35, -5, 4, 3); ctx.fillRect(e.r*0.35, 2, 4, 3);
       ctx.strokeStyle = e.boss ? '#f43f5e' : '#94a3b8'; ctx.lineWidth = e.boss ? 5 : 3;
-      ctx.beginPath(); ctx.moveTo(6, e.r*0.7); ctx.lineTo(e.r*1.35, e.r*0.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6, e.r*0.7); ctx.lineTo(e.r*1.38, e.r*0.4); ctx.stroke();
       ctx.restore();
-
       ctx.fillStyle = '#000'; ctx.fillRect(-20, -e.r - 12, 40, 5);
       ctx.fillStyle = '#ef4444'; ctx.fillRect(-20, -e.r - 12, 40 * Math.max(0, e.hp / e.maxHp), 5);
       ctx.restore();
     }
 
     function draw() {
-      const realm = REALMS[state.stageIdx], zoom = 1.35;
+      const realm = REALMS[state.stageIdx], zoom = 1.38;
       const sx = (Math.random() - 0.5) * state.shakeMag, sy = (Math.random() - 0.5) * state.shakeMag;
       const cx = state.camX + sx, cy = state.camY + sy;
 
@@ -852,7 +1013,7 @@
       ctx.strokeStyle = '#5c4934'; ctx.lineWidth = 10; ctx.strokeRect(20, 20, MAP_W - 40, MAP_H - 40);
 
       for (const pl of state.pillars) {
-        ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.beginPath(); ctx.arc(pl.x + 10, pl.y + 12, pl.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.68)'; ctx.beginPath(); ctx.arc(pl.x + 10, pl.y + 12, pl.r, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#26202a'; ctx.strokeStyle = '#6b5338'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#382f3d'; ctx.beginPath(); ctx.arc(pl.x - 4, pl.y - 4, pl.r * 0.55, 0, Math.PI * 2); ctx.fill();
@@ -861,7 +1022,7 @@
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (const t of state.torches) {
         if (t.x < cx - 150 || t.x > cx + viewW + 150 || t.y < cy - 150 || t.y > cy + viewH + 150) continue;
-        const flicker = 135 + Math.sin(state.tick * 0.15 + t.x) * 18;
+        const flicker = 140 + Math.sin(state.tick * 0.15 + t.x) * 18;
         const g = ctx.createRadialGradient(t.x, t.y, 4, t.x, t.y, flicker);
         g.addColorStop(0, realm.torch + '88'); g.addColorStop(1, 'transparent');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(t.x, t.y, flicker, 0, Math.PI * 2); ctx.fill();
@@ -882,10 +1043,17 @@
       for (const pr of state.projectiles) { ctx.fillStyle = pr.color; ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r + 3, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
 
+      // Loot + Diablo Vertical Light Pillars for Gear Drops!
       for (const l of state.loots) {
-        ctx.fillStyle = l.type === 'shard' ? '#fbbf24' : '#ef4444';
-        ctx.beginPath(); ctx.arc(l.x, l.y, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        if (l.type === 'gear') {
+          const beamCol = l.item.rarity === 'Legendary' ? 'rgba(251,191,36,0.5)' : l.item.rarity === 'Epic' ? 'rgba(192,132,252,0.5)' : 'rgba(56,189,248,0.45)';
+          ctx.fillStyle = beamCol; ctx.fillRect(l.x - 4, l.y - 68, 8, 68);
+          ctx.fillStyle = '#c084fc'; ctx.fillRect(l.x - 7, l.y - 7, 14, 14);
+        } else {
+          ctx.fillStyle = l.type === 'shard' ? '#fbbf24' : '#ef4444';
+          ctx.beginPath(); ctx.arc(l.x, l.y, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
       }
 
       for (const e of state.enemies) drawDetailedEnemy(e);
@@ -914,11 +1082,12 @@
     }
 
     function updateHUD() {
-      const p = state.p;
+      const p = state.p, maxHp = getEffMaxHp();
       $('map-title').textContent = `R${state.stageIdx + 1}/5 • Lvl ${state.subLevel}/40`;
       $('hud-shards').textContent = state.shards; $('hud-lvl').textContent = state.lvl; $('hud-pots').textContent = state.pots;
+      $('gear-count').textContent = state.inventory.length;
       $('map-obj').textContent = state.enemies.length > 0 ? `Hostiles: ${state.enemies.length}` : 'Portal Open!';
-      $('bar-hp').style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`; $('txt-hp').textContent = `${p.hp}/${p.maxHp}`;
+      $('bar-hp').style.width = `${Math.max(0, (p.hp / maxHp) * 100)}%`; $('txt-hp').textContent = `${p.hp}/${maxHp}`;
       $('bar-en').style.width = `${(p.energy / p.maxEnergy) * 100}%`; $('txt-en').textContent = `${Math.floor(p.energy)}`;
       $('cd-1').style.height = `${(p.cd1 / 45) * 100}%`; $('cd-2').style.height = `${(p.cd2 / 90) * 100}%`;
       $('cd-3').style.height = `${(p.cd3 / 80) * 100}%`; $('cd-4').style.height = `${(p.cd4 / 140) * 100}%`;
@@ -938,16 +1107,33 @@
       }
     }
 
-    const joyZone = $('joy-zone'), joyKnob = $('joy-knob'); let joyActive = false;
-    joyZone.addEventListener('pointerdown', (e) => { e.stopPropagation(); joyActive = true; joyZone.setPointerCapture(e.pointerId); });
-    joyZone.addEventListener('pointermove', (e) => {
-      if (!joyActive) return;
-      const r = joyZone.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const maxD = 36, d = Math.hypot(dx, dy), cx = d > maxD ? (dx / d) * maxD : dx, cy = d > maxD ? (dy / d) * maxD : dy;
-      joyKnob.style.transform = `translate(${cx}px, ${cy}px)`; state.joyVec = { x: cx / maxD, y: cy / maxD };
+    // ROCK-SOLID NON-STICKY MULTI-TOUCH JOYSTICK (BOTTOM-RIGHT)
+    const joyZone = $('joy-zone'), joyKnob = $('joy-knob');
+    let activeJoyId = null;
+    function updateJoyPos(clientX, clientY) {
+      const r = joyZone.getBoundingClientRect();
+      const dx = clientX - (r.left + r.width / 2), dy = clientY - (r.top + r.height / 2);
+      const maxD = 42, d = Math.hypot(dx, dy);
+      const cx = d > maxD ? (dx / d) * maxD : dx, cy = d > maxD ? (dy / d) * maxD : dy;
+      joyKnob.style.transform = `translate(${cx}px, ${cy}px)`;
+      state.joyVec = d < 5 ? { x: 0, y: 0 } : { x: cx / maxD, y: cy / maxD };
+    }
+    function resetJoy() { activeJoyId = null; joyKnob.style.transform = ''; state.joyVec = { x: 0, y: 0 }; }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      activeJoyId = e.pointerId;
+      updateJoyPos(e.clientX, e.clientY);
     });
-    const endJoy = () => { joyActive = false; joyKnob.style.transform = ''; state.joyVec = { x: 0, y: 0 }; };
-    joyZone.addEventListener('pointerup', endJoy); joyZone.addEventListener('pointercancel', endJoy);
+    window.addEventListener('pointermove', (e) => {
+      if (activeJoyId !== null && e.pointerId === activeJoyId) updateJoyPos(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (activeJoyId !== null && e.pointerId === activeJoyId) resetJoy();
+    });
+    window.addEventListener('pointercancel', (e) => {
+      if (activeJoyId !== null && e.pointerId === activeJoyId) resetJoy();
+    });
 
     window.addEventListener('keydown', (e) => {
       state.keys[e.code] = true; if (!state.running) return;
@@ -959,24 +1145,29 @@
     });
     window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
 
-    $('slot-basic').onclick = doBasicAttack; $('slot-1').onclick = () => doSkill(1); $('slot-2').onclick = () => doSkill(2);
-    $('slot-3').onclick = () => doSkill(3); $('slot-4').onclick = () => doSkill(4); $('slot-dash').onclick = doDash; $('slot-q').onclick = usePotion;
+    $('slot-basic').addEventListener('pointerdown', (e) => { e.preventDefault(); doBasicAttack(); });
+    $('slot-1').addEventListener('pointerdown', (e) => { e.preventDefault(); doSkill(1); });
+    $('slot-2').addEventListener('pointerdown', (e) => { e.preventDefault(); doSkill(2); });
+    $('slot-3').addEventListener('pointerdown', (e) => { e.preventDefault(); doSkill(3); });
+    $('slot-4').addEventListener('pointerdown', (e) => { e.preventDefault(); doSkill(4); });
+    $('slot-dash').addEventListener('pointerdown', (e) => { e.preventDefault(); doDash(); });
+    $('slot-q').addEventListener('pointerdown', (e) => { e.preventDefault(); usePotion(); });
     $('btn-portal-next').onclick = advanceLevel;
 
     $('btn-armory').onclick = () => { state.running = false; $('shop-shards').textContent = state.shards; $('screen-shop').classList.remove('hidden'); };
     $('btn-close-shop').onclick = () => { $('screen-shop').classList.add('hidden'); state.running = true; requestAnimationFrame(loop); };
     $('up-atk').onclick = () => { if (state.shards >= 50) { state.shards -= 50; state.p.atk += 6; $('shop-shards').textContent = state.shards; saveGame(); } };
-    $('up-hp').onclick = () => { if (state.shards >= 50) { state.shards -= 50; state.p.maxHp += 35; state.p.def += 2; state.p.hp = state.p.maxHp; $('shop-shards').textContent = state.shards; saveGame(); } };
+    $('up-hp').onclick = () => { if (state.shards >= 50) { state.shards -= 50; state.p.maxHp += 35; state.p.def += 2; state.p.hp = getEffMaxHp(); $('shop-shards').textContent = state.shards; saveGame(); } };
     $('up-pot').onclick = () => { if (state.shards >= 30) { state.shards -= 30; state.pots += 1; $('shop-shards').textContent = state.shards; saveGame(); } };
     $('up-ad').onclick = () => {
       const b = $('up-ad'); b.disabled = true; b.querySelector('div').textContent = 'Supply Drop (2s)...';
       setTimeout(() => { state.shards += 75; $('shop-shards').textContent = state.shards; b.disabled = false; b.querySelector('div').textContent = 'Supply Drop (+75)'; saveGame(); }, 2000);
     };
 
-    $('btn-retry').onclick = () => { state.p.hp = state.p.maxHp; launchGame(); };
+    $('btn-retry').onclick = () => { state.p.hp = getEffMaxHp(); launchGame(); };
     const resetAll = () => {
-      state.running = false; state.csRunning = false;
-      ['screen-cutscene', 'screen-game', 'screen-shop', 'screen-end', 'screen-editor'].forEach(id => $(id).classList.add('hidden'));
+      state.running = false; state.csRunning = false; resetJoy();
+      ['screen-cutscene', 'screen-game', 'screen-shop', 'screen-end', 'screen-editor', 'screen-gear'].forEach(id => $(id).classList.add('hidden'));
       $('screen-select').classList.remove('hidden');
     };
     $('btn-reset').onclick = resetAll; $('btn-new').onclick = resetAll;
