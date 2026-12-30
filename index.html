@@ -202,49 +202,49 @@
       <button id="btn-reset" class="px-2 py-1 rounded-lg gothic-panel text-[#9e8a72] cursor-pointer">Menu</button>
     </div>
 
-    <!-- BOTTOM-LEFT: SKILLS + ATTACK ARC -->
-    <div class="absolute bottom-2.5 left-2.5 w-[235px] h-[195px] pointer-events-none">
-      <button id="slot-basic" class="skill-btn pointer-events-auto absolute bottom-1 left-1 w-20 h-20 border-[#e8c476]">
-        <span class="text-xs font-bold gothic-gold">ATTACK</span>
-        <span class="text-[10px] text-[#b5a795]">+12 En</span>
-      </button>
-      <button id="slot-1" class="skill-btn pointer-events-auto absolute bottom-1.5 left-[92px] w-14 h-14">
-        <span id="s1-name" class="text-[10px] font-bold text-sky-300 leading-tight text-center px-1">Skill 1</span>
-        <span class="text-[9px] text-[#8d8070]">20 En</span>
-        <div id="cd-1" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <button id="slot-2" class="skill-btn pointer-events-auto absolute bottom-[68px] left-[84px] w-14 h-14">
-        <span id="s2-name" class="text-[10px] font-bold text-emerald-300 leading-tight text-center px-1">Shield</span>
-        <span class="text-[9px] text-[#8d8070]">30 En</span>
-        <div id="cd-2" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <button id="slot-3" class="skill-btn pointer-events-auto absolute bottom-[96px] left-[12px] w-14 h-14">
-        <span id="s3-name" class="text-[10px] font-bold text-purple-300 leading-tight text-center px-1">Frenzy</span>
-        <span class="text-[9px] text-[#8d8070]">35 En</span>
-        <div id="cd-3" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <button id="slot-4" class="skill-btn pointer-events-auto absolute bottom-[130px] left-[90px] w-14 h-14 border-amber-500">
-        <span id="s4-name" class="text-[10px] font-bold text-amber-300 leading-tight text-center px-1">ULT</span>
-        <span class="text-[9px] text-[#8d8070]">55 En</span>
-        <div id="cd-4" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <button id="slot-dash" class="skill-btn pointer-events-auto absolute bottom-2 left-[156px] w-12 h-12">
-        <span class="text-[10px] font-bold text-white">DASH</span>
-        <div id="cd-dash" class="cd-overlay" style="height:0%"></div>
-      </button>
-      <button id="slot-q" class="skill-btn pointer-events-auto absolute bottom-[66px] left-[150px] w-12 h-12 border-red-500/80">
-        <span class="text-[10px] font-bold text-red-400">POT</span>
-        <span id="hud-pots" class="text-[10px] font-mono text-white">3</span>
-      </button>
+    <!-- BOTTOM-LEFT: NON-STICKY MULTI-TOUCH JOYSTICK -->
+    <div id="joy-zone" class="absolute bottom-4 left-4 w-32 h-32 rounded-full bg-black/45 border-2 border-[#755b3e]/80 flex items-center justify-center touch-none">
+      <div id="joy-knob" class="w-14 h-14 rounded-full bg-gradient-to-br from-[#e8c476] to-[#8a602c] border-2 border-white/75 shadow-xl pointer-events-none"></div>
     </div>
 
     <button id="btn-portal-next" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-700 to-yellow-600 text-white font-bold text-xs shadow-xl border border-amber-300 cursor-pointer animate-pulse">
       Enter 3D Rift &rarr; Next Level
     </button>
 
-    <!-- BOTTOM-RIGHT: NON-STICKY MULTI-TOUCH JOYSTICK -->
-    <div id="joy-zone" class="absolute bottom-4 right-4 w-32 h-32 rounded-full bg-black/45 border-2 border-[#755b3e]/80 flex items-center justify-center touch-none">
-      <div id="joy-knob" class="w-14 h-14 rounded-full bg-gradient-to-br from-[#e8c476] to-[#8a602c] border-2 border-white/75 shadow-xl pointer-events-none"></div>
+    <!-- BOTTOM-RIGHT: SKILLS + ATTACK ARC -->
+    <div class="absolute bottom-2.5 right-2.5 w-[235px] h-[195px] pointer-events-none">
+      <button id="slot-basic" class="skill-btn pointer-events-auto absolute bottom-1 right-1 w-20 h-20 border-[#e8c476]">
+        <span class="text-xs font-bold gothic-gold">ATTACK</span>
+        <span class="text-[10px] text-[#b5a795]">+12 En</span>
+      </button>
+      <button id="slot-1" class="skill-btn pointer-events-auto absolute bottom-1.5 right-[92px] w-14 h-14">
+        <span id="s1-name" class="text-[10px] font-bold text-sky-300 leading-tight text-center px-1">Skill 1</span>
+        <span class="text-[9px] text-[#8d8070]">20 En</span>
+        <div id="cd-1" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-2" class="skill-btn pointer-events-auto absolute bottom-[68px] right-[84px] w-14 h-14">
+        <span id="s2-name" class="text-[10px] font-bold text-emerald-300 leading-tight text-center px-1">Shield</span>
+        <span class="text-[9px] text-[#8d8070]">30 En</span>
+        <div id="cd-2" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-3" class="skill-btn pointer-events-auto absolute bottom-[96px] right-[12px] w-14 h-14">
+        <span id="s3-name" class="text-[10px] font-bold text-purple-300 leading-tight text-center px-1">Frenzy</span>
+        <span class="text-[9px] text-[#8d8070]">35 En</span>
+        <div id="cd-3" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-4" class="skill-btn pointer-events-auto absolute bottom-[130px] right-[90px] w-14 h-14 border-amber-500">
+        <span id="s4-name" class="text-[10px] font-bold text-amber-300 leading-tight text-center px-1">ULT</span>
+        <span class="text-[9px] text-[#8d8070]">55 En</span>
+        <div id="cd-4" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-dash" class="skill-btn pointer-events-auto absolute bottom-2 right-[156px] w-12 h-12">
+        <span class="text-[10px] font-bold text-white">DASH</span>
+        <div id="cd-dash" class="cd-overlay" style="height:0%"></div>
+      </button>
+      <button id="slot-q" class="skill-btn pointer-events-auto absolute bottom-[66px] right-[150px] w-12 h-12 border-red-500/80">
+        <span class="text-[10px] font-bold text-red-400">POT</span>
+        <span id="hud-pots" class="text-[10px] font-mono text-white">3</span>
+      </button>
     </div>
   </div>
 
@@ -375,17 +375,25 @@
       keys: {}, joyVec: { x: 0, y: 0 }, shakeMag: 0, tick: 0, editorReturnTo: 'select'
     };
 
-    // THREE.JS 3D SCENE SETUP
+    // THREE.JS 3D SCENE SETUP (MOBILE-OPTIMIZED 60 FPS)
     let renderer, scene, camera, heroGroup, heroLight, worldGroup, dynamicGroup;
     let hasWebGL = false;
+    const sharedParticleGeo = typeof THREE !== 'undefined' ? new THREE.SphereGeometry(0.16, 4, 4) : null;
+    const sharedShadowGeo = typeof THREE !== 'undefined' ? new THREE.CircleGeometry(0.95, 14) : null;
+    const sharedShadowMat = typeof THREE !== 'undefined' ? new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.48, depthWrite: false }) : null;
+    const particleMatCache = {};
+    function getParticleMat(hex) {
+      if (!particleMatCache[hex]) particleMatCache[hex] = new THREE.MeshBasicMaterial({ color: hex });
+      return particleMatCache[hex];
+    }
+
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
+      renderer.shadowMap.enabled = false;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
       $('webgl-mount').appendChild(renderer.domElement);
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 180);
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 140);
       worldGroup = new THREE.Group();
       dynamicGroup = new THREE.Group();
       scene.add(worldGroup);
@@ -406,7 +414,7 @@
           c.strokeRect(x + 3, y + 3, s - 6, s - 6);
         }
       }
-      for (let i = 0; i < 800; i++) {
+      for (let i = 0; i < 600; i++) {
         c.fillStyle = i % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.28)';
         c.fillRect((i * 97) % 512, (i * 173) % 512, 3, 3);
       }
@@ -422,53 +430,50 @@
     function build3DHeroMesh(h) {
       if (!hasWebGL) return null;
       const g = new THREE.Group();
-      const armorMat = new THREE.MeshStandardMaterial({ color: h.color, roughness: 0.35, metalness: 0.65 });
-      const cloakMat = new THREE.MeshStandardMaterial({ color: h.cloak, roughness: 0.8 });
-      const glowMat = new THREE.MeshStandardMaterial({ color: h.glow, emissive: h.glow, emissiveIntensity: 1.4 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe5d5c3, roughness: 0.6 });
+      const armorMat = new THREE.MeshLambertMaterial({ color: h.color });
+      const cloakMat = new THREE.MeshLambertMaterial({ color: h.cloak });
+      const glowMat = new THREE.MeshBasicMaterial({ color: h.glow });
+      const skinMat = new THREE.MeshLambertMaterial({ color: 0xe5d5c3 });
 
-      // Legs
+      const shad = new THREE.Mesh(sharedShadowGeo, sharedShadowMat);
+      shad.rotation.x = -Math.PI / 2; shad.position.y = 0.03; g.add(shad);
+
       const legGeo = new THREE.BoxGeometry(0.32, 0.9, 0.32);
-      const legL = new THREE.Mesh(legGeo, cloakMat); legL.position.set(-0.25, 0.45, 0); legL.castShadow = true;
-      const legR = new THREE.Mesh(legGeo, cloakMat); legR.position.set(0.25, 0.45, 0); legR.castShadow = true;
+      const legL = new THREE.Mesh(legGeo, cloakMat); legL.position.set(-0.25, 0.45, 0);
+      const legR = new THREE.Mesh(legGeo, cloakMat); legR.position.set(0.25, 0.45, 0);
       g.add(legL, legR); g.userData.legL = legL; g.userData.legR = legR;
 
-      // Armored Torso & Pauldrons
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.05, 0.55), armorMat);
-      torso.position.y = 1.4; torso.castShadow = true; g.add(torso);
-      const pGeo = new THREE.SphereGeometry(0.32, 10, 10);
-      const pL = new THREE.Mesh(pGeo, armorMat); pL.position.set(-0.58, 1.75, 0); pL.castShadow = true;
-      const pR = new THREE.Mesh(pGeo, armorMat); pR.position.set(0.58, 1.75, 0); pR.castShadow = true;
+      torso.position.y = 1.4; g.add(torso);
+      const pGeo = new THREE.SphereGeometry(0.32, 8, 8);
+      const pL = new THREE.Mesh(pGeo, armorMat); pL.position.set(-0.58, 1.75, 0);
+      const pR = new THREE.Mesh(pGeo, armorMat); pR.position.set(0.58, 1.75, 0);
       g.add(pL, pR);
 
-      // Cloak
       const cloak = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.35, 0.12), cloakMat);
-      cloak.position.set(0, 1.15, -0.34); cloak.rotation.x = 0.18; cloak.castShadow = true; g.add(cloak);
+      cloak.position.set(0, 1.15, -0.34); cloak.rotation.x = 0.18; g.add(cloak);
 
-      // Head & Glowing Eyes
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), skinMat);
-      head.position.y = 2.25; head.castShadow = true; g.add(head);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), skinMat);
+      head.position.y = 2.25; g.add(head);
       const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.08), glowMat); eyeL.position.set(-0.12, 2.28, 0.32);
       const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.08), glowMat); eyeR.position.set(0.12, 2.28, 0.32);
       g.add(eyeL, eyeR);
 
-      // Optional 3D Raven Wings
       if (h.wings) {
         const wGeo = new THREE.BoxGeometry(1.5, 0.9, 0.08);
-        const wMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+        const wMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
         const wL = new THREE.Mesh(wGeo, wMat); wL.position.set(-0.95, 1.75, -0.35); wL.rotation.z = 0.3;
         const wR = new THREE.Mesh(wGeo, wMat); wR.position.set(0.95, 1.75, -0.35); wR.rotation.z = -0.3;
         g.add(wL, wR); g.userData.wL = wL; g.userData.wR = wR;
       }
 
-      // 3D Equipped Weapon Pivot
       const weapPivot = new THREE.Group();
       weapPivot.position.set(0.65, 1.35, 0.25);
       if (h.weapon === 'spear') {
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.8, 8), glowMat);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.8, 6), glowMat);
         shaft.rotation.x = Math.PI / 2; shaft.position.z = 0.9; weapPivot.add(shaft);
       } else if (h.weapon === 'staff') {
-        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8), armorMat);
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 6), armorMat);
         rod.rotation.x = Math.PI / 2; rod.position.z = 0.7; weapPivot.add(rod);
         const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24), glowMat);
         orb.position.z = 1.85; weapPivot.add(orb);
@@ -476,7 +481,7 @@
         const fist = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.48), glowMat);
         fist.position.z = 0.35; weapPivot.add(fist);
       } else if (h.weapon === 'bow') {
-        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.06, 6, 14, Math.PI), glowMat);
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.06, 5, 12, Math.PI), glowMat);
         arc.rotation.y = Math.PI / 2; arc.position.z = 0.4; weapPivot.add(arc);
       } else {
         const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.2, 1.9), glowMat);
@@ -491,16 +496,19 @@
       if (!hasWebGL) return null;
       const g = new THREE.Group();
       const s = e.boss ? 1.75 : 1.0;
-      const bodyMat = new THREE.MeshStandardMaterial({ color: e.boss ? 0x991b1b : 0x4c1d95, roughness: 0.45, metalness: 0.4 });
-      const hornMat = new THREE.MeshStandardMaterial({ color: e.boss ? 0xfbbf24 : 0xa8a29e, roughness: 0.3, metalness: 0.7 });
-      const eyeMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.6 });
+      const bodyMat = new THREE.MeshLambertMaterial({ color: e.boss ? 0x991b1b : 0x4c1d95 });
+      const hornMat = new THREE.MeshLambertMaterial({ color: e.boss ? 0xfbbf24 : 0xa8a29e });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+      const shad = new THREE.Mesh(sharedShadowGeo, sharedShadowMat);
+      shad.rotation.x = -Math.PI / 2; shad.position.y = 0.03; shad.scale.setScalar(s); g.add(shad);
 
       const body = new THREE.Mesh(new THREE.BoxGeometry(1.0 * s, 1.4 * s, 0.7 * s), bodyMat);
-      body.position.y = 0.95 * s; body.castShadow = true; g.add(body);
+      body.position.y = 0.95 * s; g.add(body);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.65 * s, 0.65 * s, 0.65 * s), bodyMat);
-      head.position.y = 1.95 * s; head.castShadow = true; g.add(head);
+      head.position.y = 1.95 * s; g.add(head);
 
-      const hGeo = new THREE.ConeGeometry(0.14 * s, 0.65 * s, 6);
+      const hGeo = new THREE.ConeGeometry(0.14 * s, 0.65 * s, 5);
       const hL = new THREE.Mesh(hGeo, hornMat); hL.position.set(-0.32 * s, 2.35 * s, 0); hL.rotation.z = 0.45;
       const hR = new THREE.Mesh(hGeo, hornMat); hR.position.set(0.32 * s, 2.35 * s, 0); hR.rotation.z = -0.45;
       g.add(hL, hR);
@@ -521,68 +529,59 @@
       scene.background = new THREE.Color(realm.fogCol);
       scene.fog = new THREE.FogExp2(realm.fogCol, 0.017);
 
-      const amb = new THREE.AmbientLight(realm.ambient, 1.35);
-      worldGroup.add(amb);
+      const hemi = new THREE.HemisphereLight(realm.torch, 0x09060d, 1.15);
+      worldGroup.add(hemi);
 
-      const dir = new THREE.DirectionalLight(0xfff1d6, 1.25);
+      const dir = new THREE.DirectionalLight(0xfff1d6, 1.05);
       dir.position.set(22, 38, 18);
-      dir.castShadow = true;
-      dir.shadow.mapSize.width = 1024; dir.shadow.mapSize.height = 1024;
       worldGroup.add(dir);
 
       const floorGeo = new THREE.PlaneGeometry(ARENA_W, ARENA_H);
-      const floorMat = new THREE.MeshStandardMaterial({ map: makeStoneTexture(realm), roughness: 0.78, metalness: 0.15 });
+      const floorMat = new THREE.MeshLambertMaterial({ map: makeStoneTexture(realm) });
       const floor = new THREE.Mesh(floorGeo, floorMat);
       floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
       worldGroup.add(floor);
 
-      // 3D Pillars & Crystals
-      const pilMat = new THREE.MeshStandardMaterial({ color: 0x2b2430, roughness: 0.7, metalness: 0.2 });
-      const capMat = new THREE.MeshStandardMaterial({ color: 0x6b5338, roughness: 0.5, metalness: 0.5 });
-      const crysMat = new THREE.MeshStandardMaterial({ color: 0x9333ea, emissive: 0x6b21a8, emissiveIntensity: 0.8, roughness: 0.2 });
+      const pilMat = new THREE.MeshLambertMaterial({ color: 0x2b2430 });
+      const capMat = new THREE.MeshLambertMaterial({ color: 0x6b5338 });
+      const crysMat = new THREE.MeshLambertMaterial({ color: 0x9333ea, emissive: 0x6b21a8, emissiveIntensity: 0.8 });
 
       for (const pl of state.pillars) {
         if (realm.prop === 'crystal') {
           const m = new THREE.Mesh(new THREE.ConeGeometry(pl.r, pl.h, 5), crysMat);
-          m.position.set(pl.x, pl.h / 2, pl.z); m.castShadow = true; worldGroup.add(m);
+          m.position.set(pl.x, pl.h / 2, pl.z); worldGroup.add(m);
         } else {
-          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(pl.r * 0.75, pl.r * 0.85, pl.h, 8), pilMat);
-          shaft.position.set(pl.x, pl.h / 2, pl.z); shaft.castShadow = true; shaft.receiveShadow = true;
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(pl.r * 0.75, pl.r * 0.85, pl.h, 7), pilMat);
+          shaft.position.set(pl.x, pl.h / 2, pl.z);
           const cap = new THREE.Mesh(new THREE.BoxGeometry(pl.r * 2.0, 0.7, pl.r * 2.0), capMat);
-          cap.position.set(pl.x, pl.h + 0.35, pl.z); cap.castShadow = true;
+          cap.position.set(pl.x, pl.h + 0.35, pl.z);
           worldGroup.add(shaft, cap);
         }
       }
 
-      // 3D Torches with Real PointLights
       const fireMat = new THREE.MeshBasicMaterial({ color: realm.torch });
+      const haloGeo = new THREE.CircleGeometry(3.2, 12);
+      const haloMat = new THREE.MeshBasicMaterial({ color: realm.torch, transparent: true, opacity: 0.16, depthWrite: false });
+      const standGeo = new THREE.CylinderGeometry(0.25, 0.4, 2.2, 6);
+      const flameGeo = new THREE.ConeGeometry(0.42, 0.9, 5);
       for (let i = 0; i < state.torches.length; i++) {
         const t = state.torches[i];
-        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 2.2, 6), capMat);
-        stand.position.set(t.x, 1.1, t.z);
-        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.9, 6), fireMat);
-        flame.position.set(t.x, 2.55, t.z);
-        worldGroup.add(stand, flame);
-        if (i < 8) {
-          const pt = new THREE.PointLight(realm.torch, 2.2, 22);
-          pt.position.set(t.x, 3.2, t.z);
-          worldGroup.add(pt);
-        }
+        const stand = new THREE.Mesh(standGeo, capMat); stand.position.set(t.x, 1.1, t.z);
+        const flame = new THREE.Mesh(flameGeo, fireMat); flame.position.set(t.x, 2.55, t.z);
+        const halo = new THREE.Mesh(haloGeo, haloMat); halo.rotation.x = -Math.PI / 2; halo.position.set(t.x, 0.04, t.z);
+        worldGroup.add(stand, flame, halo);
       }
 
-      // Hero 3D Mesh + Hero Light
       heroGroup = build3DHeroMesh(state.hero);
       if (heroGroup) dynamicGroup.add(heroGroup);
-      heroLight = new THREE.PointLight(state.hero.glow, 1.8, 18);
+      heroLight = new THREE.PointLight(state.hero.glow, 1.5, 16);
       dynamicGroup.add(heroLight);
     }
 
     function resizeCanvases() {
       const w = window.innerWidth, h = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      fxCanvas.width = Math.max(640, Math.floor(w * dpr));
-      fxCanvas.height = Math.max(360, Math.floor(h * dpr));
+      fxCanvas.width = Math.max(480, w);
+      fxCanvas.height = Math.max(270, h);
       csCanvas.width = fxCanvas.width; csCanvas.height = fxCanvas.height;
       introCanvas.width = fxCanvas.width; introCanvas.height = fxCanvas.height;
       if (hasWebGL) {
@@ -891,16 +890,16 @@
 
     function addFloat(x, z, text, color = '#fff') { state.floaters.push({ x, y: 2.8, z, text, color, life: 42 }); }
 
-    function spawn3DParticles(x, z, colorHex, count = 10) {
+    function spawn3DParticles(x, z, colorHex, count = 8) {
       if (!hasWebGL) return;
-      const geo = new THREE.SphereGeometry(0.16, 4, 4);
-      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
-      for (let i = 0; i < count; i++) {
-        const m = new THREE.Mesh(geo, mat);
+      const n = Math.min(count, 14);
+      const mat = getParticleMat(colorHex);
+      for (let i = 0; i < n; i++) {
+        const m = new THREE.Mesh(sharedParticleGeo, mat);
         m.position.set(x, 1.2, z);
         dynamicGroup.add(m);
-        const a = Math.random() * Math.PI * 2, sp = 0.08 + Math.random() * 0.18;
-        state.particles.push({ mesh: m, vx: Math.cos(a)*sp, vy: 0.12 + Math.random()*0.15, vz: Math.sin(a)*sp, life: 20 });
+        const a = Math.random() * Math.PI * 2, sp = 0.09 + Math.random() * 0.18;
+        state.particles.push({ mesh: m, vx: Math.cos(a)*sp, vy: 0.12 + Math.random()*0.15, vz: Math.sin(a)*sp, life: 16 });
       }
     }
 
@@ -1001,12 +1000,12 @@
       state.loots.push(l);
     }
 
-    function update() {
-      state.tick++;
+    function update(dt = 1) {
+      state.tick += dt;
       const p = state.p;
-      ['cdBasic', 'cd1', 'cd2', 'cd3', 'cd4', 'cdDash', 'flash', 'swingAnim', 'invuln', 'frenzy', 'shield'].forEach(k => { if (p[k] > 0) p[k]--; });
+      ['cdBasic', 'cd1', 'cd2', 'cd3', 'cd4', 'cdDash', 'flash', 'swingAnim', 'invuln', 'frenzy', 'shield'].forEach(k => { if (p[k] > 0) p[k] = Math.max(0, p[k] - dt); });
       if (state.shakeMag > 0) state.shakeMag *= 0.82;
-      p.energy = Math.min(p.maxEnergy, p.energy + (state.hero.perk === 'regen' ? 0.18 : 0.09));
+      p.energy = Math.min(p.maxEnergy, p.energy + (state.hero.perk === 'regen' ? 0.18 : 0.09) * dt);
 
       let ix = state.joyVec.x, iz = state.joyVec.y;
       if (state.keys['KeyW'] || state.keys['ArrowUp']) iz -= 1;
@@ -1017,16 +1016,17 @@
       const maxSpd = p.speed * (p.frenzy > 0 ? 1.25 : 1);
       if (Math.hypot(ix, iz) > 0.08) {
         const len = Math.hypot(ix, iz);
-        p.vx += (ix / len) * 0.065; p.vz += (iz / len) * 0.065;
+        p.vx += (ix / len) * 0.085 * dt; p.vz += (iz / len) * 0.085 * dt;
         p.angle = Math.atan2(ix, iz);
       }
 
-      p.vx *= 0.78; p.vz *= 0.78;
+      const damp = Math.pow(0.78, dt);
+      p.vx *= damp; p.vz *= damp;
       const spd = Math.hypot(p.vx, p.vz);
       if (spd > maxSpd && p.invuln === 0) { p.vx = (p.vx / spd) * maxSpd; p.vz = (p.vz / spd) * maxSpd; }
-      p.x = Math.max(-46, Math.min(46, p.x + p.vx));
-      p.z = Math.max(-34, Math.min(34, p.z + p.vz));
-      if (spd > 0.02) p.walkPhase += spd * 1.4;
+      p.x = Math.max(-46, Math.min(46, p.x + p.vx * dt));
+      p.z = Math.max(-34, Math.min(34, p.z + p.vz * dt));
+      if (spd > 0.02) p.walkPhase += spd * 1.4 * dt;
 
       if (hasWebGL && heroGroup) {
         heroGroup.position.set(p.x, 0, p.z);
@@ -1210,7 +1210,14 @@
       $('cd-dash').style.height = `${(p.cdDash / 45) * 100}%`;
     }
 
-    function loop() { if (!state.running) return; update(); drawOverlay(); requestAnimationFrame(loop); }
+    let lastFrameTime = 0;
+    function loop(now) {
+      if (!state.running) { lastFrameTime = 0; return; }
+      if (!lastFrameTime) lastFrameTime = now || performance.now();
+      const dt = Math.min(2.4, Math.max(0.5, ((now || performance.now()) - lastFrameTime) / 16.667));
+      lastFrameTime = now || performance.now();
+      update(dt); drawOverlay(); requestAnimationFrame(loop);
+    }
 
     function showEnd(victory) {
       $('screen-game').classList.add('hidden'); $('screen-end').classList.remove('hidden');
