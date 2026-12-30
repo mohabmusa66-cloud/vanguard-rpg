@@ -191,37 +191,37 @@
     </div>
 
     <!-- Top-Right Action Buttons (Left of Minimap) -->
-    <div class="absolute top-2 right-[145px] flex gap-1.5 text-xs">
-      <button id="btn-gear" class="px-2.5 py-1.5 rounded-lg gothic-panel text-amber-300 border-amber-500/60 font-bold cursor-pointer">
+    <div class="absolute top-2 right-[126px] flex gap-1 text-[11px]">
+      <button id="btn-gear" class="px-2 py-1 rounded-lg gothic-panel text-amber-300 border-amber-500/60 font-bold cursor-pointer">
         Gear (<span id="gear-count">2</span>)
       </button>
-      <button id="btn-armory" class="px-2.5 py-1.5 rounded-lg gothic-panel gothic-gold font-bold cursor-pointer">Armory</button>
-      <button id="btn-editor" class="px-2.5 py-1.5 rounded-lg gothic-panel text-purple-300 font-bold cursor-pointer">Edit</button>
-      <button id="btn-reset" class="px-2 py-1.5 rounded-lg gothic-panel text-[#9e8a72] cursor-pointer">Menu</button>
+      <button id="btn-armory" class="px-2 py-1 rounded-lg gothic-panel gothic-gold font-bold cursor-pointer">Armory</button>
+      <button id="btn-editor" class="px-2 py-1 rounded-lg gothic-panel text-purple-300 font-bold cursor-pointer">Edit</button>
+      <button id="btn-reset" class="px-2 py-1 rounded-lg gothic-panel text-[#9e8a72] cursor-pointer">Menu</button>
     </div>
 
     <!-- BOTTOM-LEFT: ERGONOMIC SKILLS + ATTACK ARC (USER REQUESTED SKILLS ON LEFT!) -->
-    <div class="absolute bottom-3 left-3 w-[235px] h-[190px] pointer-events-none">
+    <div class="absolute bottom-2.5 left-2.5 w-[235px] h-[195px] pointer-events-none">
       <button id="slot-basic" class="skill-btn pointer-events-auto absolute bottom-1 left-1 w-20 h-20 border-[#e8c476]">
         <span class="text-xs font-bold gothic-gold">ATTACK</span>
         <span class="text-[10px] text-[#b5a795]">+12 En</span>
       </button>
-      <button id="slot-1" class="skill-btn pointer-events-auto absolute bottom-2 left-[92px] w-14 h-14">
+      <button id="slot-1" class="skill-btn pointer-events-auto absolute bottom-1.5 left-[92px] w-14 h-14">
         <span id="s1-name" class="text-[10px] font-bold text-sky-300 leading-tight text-center px-1">Skill 1</span>
         <span class="text-[9px] text-[#8d8070]">20 En</span>
         <div id="cd-1" class="cd-overlay" style="height:0%"></div>
       </button>
-      <button id="slot-2" class="skill-btn pointer-events-auto absolute bottom-[64px] left-[78px] w-14 h-14">
+      <button id="slot-2" class="skill-btn pointer-events-auto absolute bottom-[68px] left-[84px] w-14 h-14">
         <span id="s2-name" class="text-[10px] font-bold text-emerald-300 leading-tight text-center px-1">Shield</span>
         <span class="text-[9px] text-[#8d8070]">30 En</span>
         <div id="cd-2" class="cd-overlay" style="height:0%"></div>
       </button>
-      <button id="slot-3" class="skill-btn pointer-events-auto absolute bottom-[94px] left-[18px] w-14 h-14">
+      <button id="slot-3" class="skill-btn pointer-events-auto absolute bottom-[96px] left-[12px] w-14 h-14">
         <span id="s3-name" class="text-[10px] font-bold text-purple-300 leading-tight text-center px-1">Frenzy</span>
         <span class="text-[9px] text-[#8d8070]">35 En</span>
         <div id="cd-3" class="cd-overlay" style="height:0%"></div>
       </button>
-      <button id="slot-4" class="skill-btn pointer-events-auto absolute bottom-[122px] left-[94px] w-14 h-14 border-amber-500">
+      <button id="slot-4" class="skill-btn pointer-events-auto absolute bottom-[130px] left-[90px] w-14 h-14 border-amber-500">
         <span id="s4-name" class="text-[10px] font-bold text-amber-300 leading-tight text-center px-1">ULT</span>
         <span class="text-[9px] text-[#8d8070]">55 En</span>
         <div id="cd-4" class="cd-overlay" style="height:0%"></div>
@@ -230,7 +230,7 @@
         <span class="text-[10px] font-bold text-white">DASH</span>
         <div id="cd-dash" class="cd-overlay" style="height:0%"></div>
       </button>
-      <button id="slot-q" class="skill-btn pointer-events-auto absolute bottom-[64px] left-[148px] w-12 h-12 border-red-500/80">
+      <button id="slot-q" class="skill-btn pointer-events-auto absolute bottom-[66px] left-[150px] w-12 h-12 border-red-500/80">
         <span class="text-[10px] font-bold text-red-400">POT</span>
         <span id="hud-pots" class="text-[10px] font-mono text-white">3</span>
       </button>
@@ -573,7 +573,12 @@
         state.p.maxHp = Math.max(state.p.maxHp, editingHero.hp); state.p.hp = state.p.maxHp;
         state.p.atk = editingHero.atk; state.p.def = editingHero.def; state.p.speed = editingHero.speed;
         state.p.range = (editingHero.weapon === 'pistols' || editingHero.weapon === 'bow' || editingHero.weapon === 'staff') ? 275 : editingHero.weapon === 'spear' ? 128 : 88;
-        saveGame(); launchGame();
+        $('hud-hero-name').textContent = state.hero.name;
+        saveGame();
+        $('screen-game').classList.remove('hidden');
+        state.running = true;
+        updateHUD();
+        requestAnimationFrame(loop);
       } else {
         state.inventory = [JSON.parse(JSON.stringify(LOOT_POOL[0])), JSON.parse(JSON.stringify(LOOT_POOL[6]))];
         state.equippedWeapon = state.inventory[0]; state.equippedArmor = state.inventory[1];
