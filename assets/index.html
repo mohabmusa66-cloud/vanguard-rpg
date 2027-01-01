@@ -237,7 +237,7 @@
     </div>
 
     <!-- Top-Center Boss HP Bar -->
-    <div id="boss-hud" class="hidden absolute top-14 left-1/2 -translate-x-1/2 w-56 sm:w-80 pointer-events-none bg-black/85 border border-red-800/90 rounded-lg px-3 py-1.5 shadow-lg">
+    <div id="boss-hud" class="hidden absolute top-[76px] left-1/2 -translate-x-1/2 w-60 sm:w-72 pointer-events-none bg-black/85 border border-red-800/90 rounded-lg px-3 py-1.5 shadow-lg">
       <div class="flex justify-between text-xs font-bold text-red-400 mb-1">
         <span id="boss-name">BOSS</span>
         <span id="boss-hp-txt" class="font-mono"></span>
@@ -453,10 +453,10 @@
       <!-- Unlocked Developer Tools -->
       <div id="dev-panel" class="hidden p-3 rounded-xl bg-[#100b1a] border border-purple-500/60 space-y-2.5">
         <div class="font-bold text-emerald-300">✓ Developer Mode Active — All Levels &amp; Unlocks Enabled</div>
-        <div class="grid grid-cols-[1fr_72px_auto] gap-2 items-center">
-          <select id="dev-realm" class="px-2 py-1.5 rounded bg-[#070609] border border-[#4a3b2c] text-white"></select>
-          <input id="dev-lvl" type="number" min="1" max="40" value="1" class="px-2 py-1.5 rounded bg-[#070609] border border-[#4a3b2c] text-white text-center" />
-          <button id="btn-dev-jump" class="px-3 py-1.5 rounded-lg bg-[#8a602c] text-white font-bold cursor-pointer">Jump</button>
+        <div class="grid grid-cols-[minmax(0,1fr)_56px_auto] gap-2 items-center">
+          <select id="dev-realm" class="min-w-0 w-full px-2 py-1.5 rounded bg-[#070609] border border-[#4a3b2c] text-white truncate"></select>
+          <input id="dev-lvl" type="number" min="1" max="40" value="1" class="w-full px-1.5 py-1.5 rounded bg-[#070609] border border-[#4a3b2c] text-white text-center" />
+          <button id="btn-dev-jump" class="px-3 py-1.5 rounded-lg bg-[#8a602c] text-white font-bold cursor-pointer shrink-0">Jump</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button id="btn-dev-god" class="px-2 py-1.5 rounded-lg bg-[#161224] border border-amber-500/50 text-amber-300 font-bold cursor-pointer">God Mode: OFF</button>
@@ -2078,16 +2078,15 @@
       const cy = h * 0.43;
       const pulse = 115 + Math.sin(t * 0.05) * 18;
 
-      // 2. Swirling Aghartha Portal Rift
+      // 2. Subtle Atmospheric Rift Rings (keep center clear for 3D heroes)
       csCtx.save();
       csCtx.globalCompositeOperation = 'lighter';
-      const riftGlow = csCtx.createRadialGradient(cx, cy, 8, cx, cy, pulse * 2.8);
-      riftGlow.addColorStop(0, '#ffffffcc');
-      riftGlow.addColorStop(0.18, accent + 'bb');
-      riftGlow.addColorStop(0.55, accent + '33');
+      const riftGlow = csCtx.createRadialGradient(cx, cy, 12, cx, cy, pulse * 2.4);
+      riftGlow.addColorStop(0, accent + '22');
+      riftGlow.addColorStop(0.5, accent + '14');
       riftGlow.addColorStop(1, 'transparent');
       csCtx.fillStyle = riftGlow;
-      csCtx.beginPath(); csCtx.arc(cx, cy, pulse * 2.8, 0, Math.PI * 2); csCtx.fill();
+      csCtx.beginPath(); csCtx.arc(cx, cy, pulse * 2.4, 0, Math.PI * 2); csCtx.fill();
 
       for (let r = 0; r < 3; r++) {
         csCtx.save();
@@ -2224,13 +2223,13 @@
       csCtx.restore();
       }
 
-      // Center Clash Energy Spark
+      // Subtle Center Clash Spark
       csCtx.save();
       csCtx.globalCompositeOperation = 'lighter';
-      const clashR = 12 + Math.abs(Math.sin(t * 0.12)) * 18;
-      const cg = csCtx.createRadialGradient(w * 0.5, groundY - 102, 2, w * 0.5, groundY - 102, clashR * 2.2);
-      cg.addColorStop(0, '#ffffffdd'); cg.addColorStop(0.4, accent + '99'); cg.addColorStop(1, 'transparent');
-      csCtx.fillStyle = cg; csCtx.beginPath(); csCtx.arc(w * 0.5, groundY - 102, clashR * 2.2, 0, Math.PI * 2); csCtx.fill();
+      const clashR = 10 + Math.abs(Math.sin(t * 0.12)) * 10;
+      const cg = csCtx.createRadialGradient(w * 0.5, groundY - 102, 2, w * 0.5, groundY - 102, clashR * 1.4);
+      cg.addColorStop(0, accent + '44'); cg.addColorStop(1, 'transparent');
+      csCtx.fillStyle = cg; csCtx.beginPath(); csCtx.arc(w * 0.5, groundY - 102, clashR * 1.4, 0, Math.PI * 2); csCtx.fill();
       csCtx.restore();
 
       // 5. Speaker Portrait Emblem (top-left inside safe frame)
@@ -2388,13 +2387,19 @@
       if (!state.vfxMeshes) state.vfxMeshes = [];
       for (let i = 0; i < count; i++) {
         const ang = (Math.PI * 2 * i) / count;
-        const spire = new THREE.Mesh(
-          new THREE.ConeGeometry(0.32, 2.6, 5),
-          new THREE.MeshBasicMaterial({ color: col || '#f59e0b', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
-        );
-        spire.position.set(x + Math.cos(ang) * (rad * 0.55), 1.1, z + Math.sin(ang) * (rad * 0.55));
-        dynamicGroup.add(spire);
-        state.vfxMeshes.push({ mesh: spire, life: 22, maxLife: 22, vy: 0.14 });
+        const mat = new THREE.SpriteMaterial({
+          map: TEX_CACHE.glowSprite || null,
+          color: col || '#f59e0b',
+          transparent: true,
+          opacity: 0.92,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(2.4, 3.8, 1);
+        sp.position.set(x + Math.cos(ang) * (rad * 0.55), 1.4, z + Math.sin(ang) * (rad * 0.55));
+        dynamicGroup.add(sp);
+        state.vfxMeshes.push({ mesh: sp, life: 22, maxLife: 22, vy: 0.12 });
       }
     }
 
