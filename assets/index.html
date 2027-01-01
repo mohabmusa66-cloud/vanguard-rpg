@@ -520,6 +520,8 @@
         ['Deep-Seer', '#cbd5e1', '#334155', '#e2e8f0'], ['Caucasus', '#991b1b', '#27272a', '#ef4444']
       ];
       const garments = ['Tactical Vest', 'Plate Armor', 'War-Harness', 'Shadow Cloak', 'Exo-Suit', 'Battle Regalia', 'Sentinel Mail', 'Acolyte Robes', 'Vanguard Coat', 'Titan Carapace'];
+      const modelKeys = ['soldier', 'knight', 'barbarian', 'rogue', 'xbot', 'mage', 'knight', 'mage', 'rogue', 'barbarian'];
+      const styles = ['tactical', 'plate', 'berserk', 'shadow', 'exo', 'regalia', 'sentinel', 'mystic', 'coat', 'titan'];
       const list = [];
       factions.forEach(([fac, col, clk, glw], fi) => {
         garments.forEach((garm, gi) => {
@@ -527,6 +529,7 @@
           const rarity = idx % 10 >= 8 ? 'Legendary' : idx % 10 >= 5 ? 'Epic' : idx % 10 >= 2 ? 'Rare' : 'Common';
           list.push({
             id: `a_outfit_${idx}`, slot: 'armor', name: `${fac} ${garm}`, rarity,
+            modelKey: modelKeys[gi], style: styles[gi],
             color: col, cloak: clk, glow: glw, wings: idx % 7 === 0,
             bonusAtk: Math.floor(gi / 2), bonusDef: 3 + gi, bonusHp: 20 + gi * 7
           });
@@ -663,7 +666,7 @@
     let gfxQuality = 'high'; // 'high' | 'med' | 'low'
     let activeMixers = [];
     const GLTF_CACHE = {
-      knight: null, barbarian: null, mage: null, rogue: null,
+      knight: null, barbarian: null, mage: null, rogue: null, soldier: null, xbot: null,
       skelWar: null, skelMage: null, skelRogue: null, skelMin: null,
       wallGate: null, wallArch: null, wallPlain: null, pillar: null,
       torch: null, rubble: null, chestGold: null
@@ -771,6 +774,8 @@
         loadGlb('Barbarian.glb', 'barbarian', refreshHero);
         loadGlb('Mage.glb', 'mage', refreshHero);
         loadGlb('Rogue_Hooded.glb', 'rogue', refreshHero);
+        loadGlb('Soldier.glb', 'soldier', refreshHero);
+        loadGlb('Xbot.glb', 'xbot', refreshHero);
         loadGlb('Skeleton_Warrior.glb', 'skelWar');
         loadGlb('Skeleton_Mage.glb', 'skelMage');
         loadGlb('Skeleton_Rogue.glb', 'skelRogue');
@@ -846,99 +851,178 @@
     }
 
     function pickHeroGltf(h) {
-      if (h.id === 'roxanne' || h.weapon === 'gauntlets') return GLTF_CACHE.barbarian || GLTF_CACHE.knight;
-      if (h.id === 'kael' || h.id === 'elara' || h.weapon === 'staff') return GLTF_CACHE.mage || GLTF_CACHE.knight;
-      if (h.id === 'kren' || h.weapon === 'bow') return GLTF_CACHE.rogue || GLTF_CACHE.knight;
-      return GLTF_CACHE.knight || GLTF_CACHE.barbarian;
+      const mk = h.modelKey || (
+        h.id === 'jax' ? 'soldier' :
+        h.id === 'kael' ? 'xbot' :
+        h.id === 'roxanne' ? 'barbarian' :
+        (h.id === 'elara' || h.id === 'vespera') ? 'mage' :
+        h.id === 'kren' ? 'rogue' : 'knight'
+      );
+      return {
+        key: mk,
+        gltf: GLTF_CACHE[mk] || GLTF_CACHE.knight || GLTF_CACHE.barbarian,
+        isMixamo: mk === 'soldier' || mk === 'xbot'
+      };
+    }
+
+    function stripHeadScaleTracks(clip) {
+      if (!clip || !clip.tracks) return clip;
+      const cloned = clip.clone();
+      cloned.tracks = cloned.tracks.filter(t => !(t.name.toLowerCase().includes('head') && t.name.endsWith('.scale')));
+      return cloned;
     }
 
     function build3DHeroMesh(h) {
       if (!hasWebGL) return null;
       const g = new THREE.Group();
-      const glowMat = new THREE.MeshBasicMaterial({ color: h.glow });
-
       const shad = new THREE.Mesh(sharedShadowGeo, sharedShadowMat);
       shad.rotation.x = -Math.PI / 2; shad.position.y = 0.03; g.add(shad);
 
-      const gltf = pickHeroGltf(h);
+      const { key: modelKey, gltf, isMixamo } = pickHeroGltf(h);
+      let rightHandBone = null, leftHandBone = null, headBone = null;
+
       if (gltf && typeof THREE.SkeletonUtils !== 'undefined') {
         const model = THREE.SkeletonUtils.clone(gltf.scene);
-        model.scale.set(1.22, 1.54, 1.22);
+        model.scale.setScalar(isMixamo ? 1.48 : 1.32);
+        if (!isMixamo) model.scale.set(1.22, 1.48, 1.22);
         g.userData.headMeshes = [];
         model.traverse((obj) => {
-          if (obj.isBone && obj.name.toLowerCase() === 'head') { obj.scale.setScalar(0.46); g.userData.humanHeadBone = obj; }
+          if (obj.isBone) {
+            const bn = obj.name.toLowerCase();
+            if (bn === 'head' || bn === 'mixamorig:head') {
+              headBone = obj;
+              if (!isMixamo) { obj.scale.setScalar(0.46); g.userData.lockedHeadScale = 0.46; }
+              else { g.userData.lockedHeadScale = 1.0; }
+              g.userData.humanHeadBone = obj;
+            }
+            if (bn === 'handslot.r' || bn === 'mixamorig:righthand' || bn === 'righthand') rightHandBone = obj;
+            if (bn === 'handslot.l' || bn === 'mixamorig:lefthand' || bn === 'lefthand') leftHandBone = obj;
+          }
           if (obj.isMesh && obj.material) {
-            if (/sword|shield|staff|wand|axe|hammer|bow|dagger|book|weapon|blade|spellbook|quiver/i.test(obj.name)) { obj.visible = false; return; }
+            if (/sword|shield|staff|wand|axe|hammer|bow|dagger|book|weapon|blade|spellbook|quiver|gun|rifle|pistol/i.test(obj.name)) { obj.visible = false; return; }
             if (/head|helmet|hat|visor|hood|hair/i.test(obj.name)) g.userData.headMeshes.push(obj);
             obj.castShadow = true;
             obj.material = obj.material.clone();
-            if (obj.material.color) obj.material.color.lerp(new THREE.Color(h.color), 0.55);
+            if (obj.material.color) obj.material.color.lerp(new THREE.Color(h.color), 0.58);
           }
         });
         g.add(model);
         const mixer = new THREE.AnimationMixer(model);
         const clips = gltf.animations || [];
-        const idleClip = clips.find(c => /idle/i.test(c.name)) || clips[0];
-        const runClip = clips.find(c => /running_a|run|jog/i.test(c.name)) || clips.find(c => /walk/i.test(c.name)) || clips[0];
+        const idleClip = stripHeadScaleTracks(clips.find(c => /idle/i.test(c.name)) || clips[0]);
+        const runClip = stripHeadScaleTracks(clips.find(c => /running_a|^run$|jog/i.test(c.name)) || clips.find(c => /walk/i.test(c.name)) || clips[0]);
+        const atkClip = stripHeadScaleTracks(clips.find(c => /slice_horizontal|attack_chop|melee_attack/i.test(c.name)));
         const idleAct = idleClip ? mixer.clipAction(idleClip) : null;
         const runAct = runClip ? mixer.clipAction(runClip) : null;
+        const atkAct = atkClip ? mixer.clipAction(atkClip) : null;
+        if (atkAct) { atkAct.setLoop(THREE.LoopOnce); atkAct.clampWhenFinished = false; }
         if (idleAct) idleAct.play();
-        g.userData.mixer = mixer; g.userData.idleAct = idleAct; g.userData.runAct = runAct; g.userData.isRunningAnim = false;
+        g.userData.mixer = mixer; g.userData.idleAct = idleAct; g.userData.runAct = runAct; g.userData.atkAct = atkAct; g.userData.isRunningAnim = false;
         activeMixers.push(mixer);
       }
 
-      // 3D Custom Cloak
-      const cloakMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.55, 0.1), new THREE.MeshStandardMaterial({ color: h.cloak || '#3a221d', roughness: 0.7 }));
-      cloakMesh.position.set(0, 1.3, -0.58); cloakMesh.rotation.x = 0.18; g.add(cloakMesh);
+      // Distinct 3D Armor Silhouette Accessories per Story Hero / Outfit Style
+      const style = h.armorStyle || (OUTFITS_CATALOG.find(o => o.id === h.outfitId)?.style) || h.id;
+      const armorMat = new THREE.MeshStandardMaterial({ color: h.color, metalness: 0.65, roughness: 0.3, emissive: h.glow || '#f59e0b', emissiveIntensity: 0.18 });
+      if (style === 'titan' || style === 'berserk' || style === 'plate' || h.id === 'roxanne' || h.id === 'victor') {
+        [-1, 1].forEach(sd => {
+          const pauldron = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), armorMat);
+          pauldron.position.set(sd * 0.56, 2.02, 0); pauldron.scale.set(1.1, 0.75, 1.0);
+          g.add(pauldron);
+        });
+      }
+      if (style === 'mystic' || style === 'regalia' || h.id === 'elara' || h.id === 'vespera') {
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.04, 6, 20), new THREE.MeshBasicMaterial({ color: h.glow || '#38bdf8' }));
+        halo.position.set(0, 2.3, -0.35);
+        g.add(halo);
+      }
+      if (style === 'tactical' || style === 'exo' || h.id === 'jax') {
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.25), new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: h.glow || '#fb923c', emissiveIntensity: 0.45, metalness: 0.8 }));
+        pack.position.set(0, 1.65, -0.38);
+        g.add(pack);
+      }
+
+      // 3D Custom Cloak (skip for sleek tactical/exo unless cloak color set)
+      const cloakMesh = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.38, 0.08), new THREE.MeshStandardMaterial({ color: h.cloak || '#3a221d', roughness: 0.72 }));
+      cloakMesh.position.set(0, 1.32, -0.46); cloakMesh.rotation.x = 0.16; g.add(cloakMesh);
 
       // 3D Raven Wings
       if (h.wings) {
         const wMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: h.glow || '#3b82f6', emissiveIntensity: 0.55, roughness: 0.4 });
-        const wL = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.3, 4), wMat);
-        wL.position.set(-0.95, 2.0, -0.55); wL.rotation.z = 0.95; wL.rotation.x = -0.2;
-        const wR = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.3, 4), wMat);
-        wR.position.set(0.95, 2.0, -0.55); wR.rotation.z = -0.95; wR.rotation.x = -0.2;
+        const wL = new THREE.Mesh(new THREE.ConeGeometry(0.38, 2.1, 4), wMat);
+        wL.position.set(-0.85, 1.95, -0.48); wL.rotation.z = 0.95; wL.rotation.x = -0.2;
+        const wR = new THREE.Mesh(new THREE.ConeGeometry(0.38, 2.1, 4), wMat);
+        wR.position.set(0.85, 1.95, -0.48); wR.rotation.z = -0.95; wR.rotation.x = -0.2;
         g.add(wL, wR); g.userData.wL = wL; g.userData.wR = wR;
       }
 
-      // 3D Custom Hairstyle (50 styles)
+      // 3D Custom Hairstyle (50 styles) - hidden during Werewolf transformation
       if (h.hairId) {
         const hObj = HAIRSTYLES_CATALOG.find(x => x.id === h.hairId);
         if (hObj) {
           const hairGrp = buildHair3DMesh(hObj);
-          hairGrp.position.set(0, 2.75, 0);
+          hairGrp.scale.setScalar(0.82);
+          hairGrp.position.set(0, isMixamo ? 2.68 : 2.55, 0);
           g.add(hairGrp);
+          g.userData.hairGrp = hairGrp;
         }
       }
 
-      // Alpha Werewolf Transformation (Full 3D Wolf Head + Snout + Mane + Crimson Eyes + Claws + Blood Ring)
+      // Sleek Dark-Obsidian Alpha Werewolf Transformation
       const wolfGroup = new THREE.Group();
-      const furMat = new THREE.MeshStandardMaterial({ color: 0x2b110c, emissive: 0x991b1b, emissiveIntensity: 0.55, roughness: 0.6 });
-      const wSkull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48), furMat); wSkull.position.set(0, 2.48, 0.05);
-      const wSnout = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 6), furMat); wSnout.position.set(0, 2.42, 0.48); wSnout.rotation.x = Math.PI / 2;
-      const wMane = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68), furMat); wMane.position.set(0, 2.15, -0.15);
+      const furMat = new THREE.MeshStandardMaterial({ color: 0x18151c, emissive: 0x5c1118, emissiveIntensity: 0.4, roughness: 0.75 });
+      const wSkull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34, 1), furMat); wSkull.position.set(0, 2.48, 0.04); wSkull.scale.set(0.95, 0.92, 1.15);
+      const wSnout = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 6), furMat); wSnout.position.set(0, 2.42, 0.42); wSnout.rotation.x = Math.PI / 2;
+      const wMane = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.65, 6), furMat); wMane.position.set(0, 2.15, -0.1); wMane.rotation.x = 0.25;
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a4b });
-      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), eyeMat); eyeL.position.set(-0.18, 2.58, 0.42);
-      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), eyeMat); eyeR.position.set(0.18, 2.58, 0.42);
-      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.68, 5), furMat); earL.position.set(-0.34, 3.02, 0); earL.rotation.z = 0.35;
-      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.68, 5), furMat); earR.position.set(0.34, 3.02, 0); earR.rotation.z = -0.35;
-      const bloodRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.54, 24), new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.28 }));
-      bloodRing.rotation.x = -Math.PI / 2; bloodRing.position.y = 0.06;
-      const clawMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
-      for (let c = -1; c <= 1; c++) {
-        const clL = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.85, 4), clawMat); clL.position.set(-0.82 + c * 0.1, 1.35, 0.55); clL.rotation.x = Math.PI / 2;
-        const clR = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.85, 4), clawMat); clR.position.set(0.82 + c * 0.1, 1.35, 0.55); clR.rotation.x = Math.PI / 2;
-        wolfGroup.add(clL, clR);
-      }
-      wolfGroup.add(wSkull, wSnout, wMane, eyeL, eyeR, earL, earR, bloodRing);
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), eyeMat); eyeL.position.set(-0.14, 2.55, 0.34);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), eyeMat); eyeR.position.set(0.14, 2.55, 0.34);
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 4), furMat); earL.position.set(-0.22, 2.86, -0.02); earL.rotation.z = 0.32; earL.rotation.x = -0.25;
+      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 4), furMat); earR.position.set(0.22, 2.86, -0.02); earR.rotation.z = -0.32; earR.rotation.x = -0.25;
+      wolfGroup.add(wSkull, wSnout, wMane, eyeL, eyeR, earL, earR);
       wolfGroup.visible = false;
       g.add(wolfGroup);
       g.userData.wolfGroup = wolfGroup;
 
+      // Attach Weapons Directly Inside Hand Bones!
       const weapPivot = buildWeapon3DMesh(h.weapon, h.weaponShape || 0, h.glow || '#f59e0b');
-      weapPivot.position.set(0.75, 1.45, 0.35);
-      g.add(weapPivot);
+      if (rightHandBone) {
+        weapPivot.scale.setScalar(isMixamo ? 0.62 : 0.72);
+        weapPivot.position.set(0, 0, 0);
+        weapPivot.rotation.set(Math.PI / 2, 0, 0);
+        rightHandBone.add(weapPivot);
+        g.userData.weapInHand = true;
+      } else {
+        weapPivot.position.set(0.55, 1.35, 0.25);
+        g.add(weapPivot);
+      }
       g.userData.weapPivot = weapPivot;
+
+      if ((h.weapon === 'pistols' || h.weapon === 'gauntlets') && leftHandBone) {
+        const offPivot = buildWeapon3DMesh(h.weapon, h.weaponShape || 0, h.glow || '#f59e0b');
+        offPivot.scale.setScalar(isMixamo ? 0.62 : 0.72);
+        offPivot.position.set(0, 0, 0);
+        offPivot.rotation.set(Math.PI / 2, 0, 0);
+        leftHandBone.add(offPivot);
+      }
+
+      // Attach Werewolf Claws to Both Hand Bones
+      const clawMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0xdc2626, emissiveIntensity: 0.75, metalness: 0.85, roughness: 0.2 });
+      const wolfClaws = [];
+      [rightHandBone, leftHandBone].forEach(hb => {
+        if (!hb) return;
+        const cg = new THREE.Group();
+        for (let c = -1; c <= 1; c++) {
+          const cl = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.52, 4), clawMat);
+          cl.position.set(c * 0.06, 0.22, 0.12);
+          cl.rotation.x = Math.PI * 0.42;
+          cg.add(cl);
+        }
+        cg.visible = false;
+        hb.add(cg);
+        wolfClaws.push(cg);
+      });
+      g.userData.wolfClaws = wolfClaws;
 
       const slashArc = new THREE.Mesh(
         new THREE.PlaneGeometry(6.8, 6.8),
@@ -1092,7 +1176,7 @@
         model.scale.set(1.16 * s, 1.48 * s, 1.16 * s);
         const tintCol = new THREE.Color(e.boss ? (/Malakor/i.test(e.name) ? 0xbe123c : 0x991b1b) : tr.tint);
         model.traverse((obj) => {
-          if (obj.isBone && obj.name.toLowerCase() === 'head') obj.scale.setScalar(0.46);
+          if (obj.isBone && obj.name.toLowerCase() === 'head') { obj.scale.setScalar(0.46); g.userData.humanHeadBone = obj; g.userData.lockedHeadScale = 0.46; }
           if (obj.isMesh && obj.material) {
             obj.castShadow = true;
             obj.material = obj.material.clone();
@@ -1110,7 +1194,7 @@
         }
         const mixer = new THREE.AnimationMixer(model);
         const clips = gltf.animations || [];
-        const runClip = clips.find(c => /running|run|walk/i.test(c.name)) || clips[0];
+        const runClip = stripHeadScaleTracks(clips.find(c => /running|run|walk/i.test(c.name)) || clips[0]);
         if (runClip) mixer.clipAction(runClip).play();
         g.userData.mixer = mixer; activeMixers.push(mixer);
         return g;
@@ -1232,11 +1316,17 @@
         }
       }
 
-      // Sculpted KayKit Decorated Pillars & Rubble
+      // Glowing Realm Rune Centerpiece on Floor
+      const runeRing = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.1, 32), new THREE.MeshBasicMaterial({ color: realm.vein, side: THREE.DoubleSide, transparent: true, opacity: 0.35 }));
+      runeRing.rotation.x = -Math.PI / 2; runeRing.position.set(0, 0.035, 0);
+      worldGroup.add(runeRing);
+
+      // Sculpted KayKit Decorated Pillars (flanking outer lanes so they never block camera view)
       for (const pl of state.pillars) {
+        if (Math.abs(pl.x) < 16 && Math.abs(pl.z) < 14) continue;
         if (GLTF_CACHE.pillar) {
           const pMesh = GLTF_CACHE.pillar.scene.clone();
-          pMesh.scale.setScalar(1.65);
+          pMesh.scale.setScalar(1.45);
           pMesh.position.set(pl.x, 0, pl.z);
           pMesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
           worldGroup.add(pMesh);
@@ -1354,7 +1444,12 @@
       if (prevHeroGroup) {
         if (!prevDrag) prevRotY += 0.01;
         prevHeroGroup.rotation.y = prevRotY;
-        if (prevHeroGroup.userData.mixer) prevHeroGroup.userData.mixer.update(0.016);
+        if (prevHeroGroup.userData.mixer) {
+          prevHeroGroup.userData.mixer.update(0.016);
+          if (prevHeroGroup.userData.humanHeadBone && prevHeroGroup.userData.lockedHeadScale) {
+            prevHeroGroup.userData.humanHeadBone.scale.setScalar(prevHeroGroup.userData.lockedHeadScale);
+          }
+        }
       }
       prevRenderer.render(prevScene, prevCamera);
       requestAnimationFrame(previewLoop);
@@ -1731,10 +1826,15 @@
       $('ed-val-def').textContent = $('ed-sl-def').value; $('ed-val-spd').textContent = $('ed-sl-spd').value;
     }
     ['ed-sl-hp', 'ed-sl-atk', 'ed-sl-def', 'ed-sl-spd'].forEach(id => $(id).addEventListener('input', syncEditorReadouts));
-    ['ed-col-armor', 'ed-col-cloak', 'ed-col-glow', 'ed-weapon', 'ed-hair', 'ed-wings'].forEach(id => $(id).addEventListener('input', refreshEditorPreview));
+    ['ed-col-armor', 'ed-col-cloak', 'ed-col-glow', 'ed-weapon', 'ed-hair', 'ed-wings'].forEach(id => {
+      $(id).addEventListener('input', refreshEditorPreview);
+      $(id).addEventListener('change', refreshEditorPreview);
+    });
     $('ed-outfit').onchange = () => {
       const o = OUTFITS_CATALOG.find(x => x.id === $('ed-outfit').value); if (!o) return;
       editingHero.outfitId = o.id;
+      editingHero.modelKey = o.modelKey;
+      editingHero.armorStyle = o.style;
       $('ed-col-armor').value = o.color; $('ed-col-cloak').value = o.cloak; $('ed-col-glow').value = o.glow;
       $('ed-wings').checked = !!o.wings;
       refreshEditorPreview();
@@ -1742,6 +1842,7 @@
     $('ed-base').onchange = () => {
       const base = HEROES.find(h => h.id === $('ed-base').value); if (!base) return;
       editingHero.id = base.id; editingHero.skills = [...base.skills];
+      editingHero.modelKey = null; editingHero.armorStyle = null;
       $('ed-col-armor').value = base.color; $('ed-col-cloak').value = base.cloak; $('ed-col-glow').value = base.glow;
       const wMatch = WEAPONS_CATALOG.find(w => w.weapon === base.weapon) || WEAPONS_CATALOG[0];
       $('ed-weapon').value = wMatch.id; $('ed-perk').value = base.perk; $('ed-wings').checked = !!base.wings;
@@ -1753,7 +1854,8 @@
       const outfit = OUTFITS_CATALOG[Math.floor(Math.random() * OUTFITS_CATALOG.length)];
       const weap = WEAPONS_CATALOG[Math.floor(Math.random() * WEAPONS_CATALOG.length)];
       const hair = HAIRSTYLES_CATALOG[Math.floor(Math.random() * HAIRSTYLES_CATALOG.length)];
-      editingHero.id = base.id; editingHero.outfitId = outfit.id; $('ed-base').value = base.id;
+      editingHero.id = base.id; editingHero.outfitId = outfit.id; editingHero.modelKey = outfit.modelKey; editingHero.armorStyle = outfit.style;
+      $('ed-base').value = base.id;
       $('ed-outfit').value = outfit.id; $('ed-hair').value = hair.id; $('ed-weapon').value = weap.id;
       $('ed-col-armor').value = outfit.color; $('ed-col-cloak').value = outfit.cloak; $('ed-col-glow').value = outfit.glow;
       const perks = ['lifesteal', 'crit', 'regen', 'thorns'];
@@ -1768,6 +1870,8 @@
       const wObj = WEAPONS_CATALOG.find(w => w.id === $('ed-weapon').value) || WEAPONS_CATALOG[0];
       editingHero.weapon = wObj.weapon; editingHero.weaponId = wObj.id; editingHero.weaponShape = wObj.shape;
       editingHero.outfitId = $('ed-outfit').value; editingHero.hairId = $('ed-hair').value;
+      const oObj = OUTFITS_CATALOG.find(x => x.id === editingHero.outfitId);
+      if (oObj) { editingHero.modelKey = oObj.modelKey; editingHero.armorStyle = oObj.style; }
       editingHero.perk = $('ed-perk').value; editingHero.wings = $('ed-wings').checked;
       editingHero.skills = ['ed-sk-1', 'ed-sk-2', 'ed-sk-3', 'ed-sk-4'].map(id => $(id).value);
       editingHero.hp = Number($('ed-sl-hp').value); editingHero.atk = Number($('ed-sl-atk').value);
@@ -2181,21 +2285,57 @@
       }
     }
 
+    function triggerHeroSwingAnim() {
+      if (heroGroup?.userData?.atkAct) {
+        heroGroup.userData.atkAct.reset().setEffectiveTimeScale(1.6).play();
+      }
+    }
+
+    function spawnSkillSpires(x, z, rad, col, count = 6) {
+      if (!hasWebGL) return;
+      if (!state.vfxMeshes) state.vfxMeshes = [];
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count;
+        const spire = new THREE.Mesh(
+          new THREE.ConeGeometry(0.32, 2.6, 5),
+          new THREE.MeshBasicMaterial({ color: col || '#f59e0b', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        spire.position.set(x + Math.cos(ang) * (rad * 0.55), 1.1, z + Math.sin(ang) * (rad * 0.55));
+        dynamicGroup.add(spire);
+        state.vfxMeshes.push({ mesh: spire, life: 22, maxLife: 22, vy: 0.14 });
+      }
+    }
+
+    function spawnBoltBeam(x1, z1, x2, z2, col) {
+      if (!hasWebGL) return;
+      if (!state.vfxMeshes) state.vfxMeshes = [];
+      const dist = Math.max(0.5, Math.hypot(x2 - x1, z2 - z1));
+      const beam = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.16, dist),
+        new THREE.MeshBasicMaterial({ color: col || '#60a5fa', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      beam.position.set((x1 + x2) / 2, 1.4, (z1 + z2) / 2);
+      beam.rotation.y = Math.atan2(x2 - x1, z2 - z1);
+      dynamicGroup.add(beam);
+      state.vfxMeshes.push({ mesh: beam, life: 14, maxLife: 14, vy: 0 });
+    }
+
     function doBasicAttack() {
       const p = state.p, h = state.hero; if (p.cdBasic > 0) return;
       autoAim(); p.cdBasic = 16; p.swingAnim = 12; haptic('light'); playSfx('slash');
+      triggerHeroSwingAnim();
       p.energy = Math.min(p.maxEnergy, p.energy + 12);
       const dmg = Math.round(getEffAtk() * (p.frenzy > 0 ? 1.45 : 1));
       if (p.range > 8) {
         const pr = { x: p.x, z: p.z, vx: Math.sin(p.angle)*0.65, vz: Math.cos(p.angle)*0.65, dmg, life: 36 };
         if (hasWebGL) {
-          pr.mesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), new THREE.MeshBasicMaterial({ color: h.glow }));
+          pr.mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), new THREE.MeshBasicMaterial({ color: h.glow }));
           pr.mesh.position.set(p.x, 1.3, p.z); dynamicGroup.add(pr.mesh);
         }
         state.projectiles.push(pr);
       } else {
-        p.vx += Math.sin(p.angle) * 0.22; p.vz += Math.cos(p.angle) * 0.22;
-        spawn3DParticles(p.x + Math.sin(p.angle)*2, p.z + Math.cos(p.angle)*2, h.glow, 8);
+        p.vx += Math.sin(p.angle) * 0.25; p.vz += Math.cos(p.angle) * 0.25;
+        spawn3DParticles(p.x + Math.sin(p.angle)*2, p.z + Math.cos(p.angle)*2, h.glow, 10);
         hitRadius(p.x + Math.sin(p.angle)*1.8, p.z + Math.cos(p.angle)*1.8, p.range, dmg);
       }
     }
@@ -2213,6 +2353,7 @@
       const costs = [20, 30, 35, 55], cds = [45, 90, 80, 140], cdKey = `cd${slot}`;
       if (p[cdKey] > 0 || p.energy < costs[slot - 1]) return;
       autoAim(); p.energy -= costs[slot - 1]; p[cdKey] = cds[slot - 1]; p.swingAnim = 14;
+      triggerHeroSwingAnim();
       haptic(slot === 4 ? 'heavy' : 'medium'); playSfx('skill');
       const skName = h.skills[slot - 1] || '';
 
@@ -2233,33 +2374,45 @@
         if (target) {
           target.charmed = true; target.hp = Math.round(target.maxHp * 1.5);
           if (target.mesh?.userData?.bodyMat) target.mesh.userData.bodyMat.emissive.setHex(0x38bdf8);
+          spawnBoltBeam(p.x, p.z, target.x, target.z, '#38bdf8');
+          spawnSkillSpires(target.x, target.z, 2.5, '#38bdf8', 4);
           addFloat(target.x, target.z, 'SOUL HIJACKED!', '#38bdf8');
         }
       }
       if (/Tempest|Ozone|Bolt/i.test(skName)) {
         const hits = state.enemies.filter(e => !e.charmed && Math.hypot(e.x - p.x, e.z - p.z) < 16).slice(0, 5);
-        hits.forEach(e => { spawn3DParticles(e.x, e.z, '#60a5fa', 10); damageEnemy(e, Math.round(atk * 1.85), p.angle); });
+        hits.forEach(e => {
+          spawnBoltBeam(p.x, p.z, e.x, e.z, '#60a5fa');
+          spawn3DParticles(e.x, e.z, '#60a5fa', 12);
+          damageEnemy(e, Math.round(atk * 1.85), p.angle);
+        });
         spawnShockwave(p.x, p.z, 10, '#60a5fa'); addFloat(p.x, p.z, 'CHAIN LIGHTNING!', '#60a5fa'); return;
       }
       if (/Twin-Moon/i.test(skName)) {
-        p.twinMoons = 420; addFloat(p.x, p.z, 'TWIN-MOON WARD!', '#fbbf24');
+        p.twinMoons = 420; spawnSkillSpires(p.x, p.z, 4, '#fbbf24', 6); addFloat(p.x, p.z, 'TWIN-MOON WARD!', '#fbbf24');
       }
 
       if (slot === 1) {
-        state.shakeMag = 0.35; spawn3DParticles(p.x, p.z, h.glow, 18); spawnShockwave(p.x, p.z, 7.5, h.glow); hitRadius(p.x, p.z, 7.5, Math.round(atk * 1.7));
+        state.shakeMag = 0.35; spawn3DParticles(p.x, p.z, h.glow, 20);
+        spawnShockwave(p.x, p.z, 7.5, h.glow); spawnSkillSpires(p.x + Math.sin(p.angle)*3, p.z + Math.cos(p.angle)*3, 4.5, h.glow, 5);
+        hitRadius(p.x, p.z, 7.5, Math.round(atk * 1.7));
       } else if (slot === 2) {
         p.shield = 180; const heal = Math.round(getEffMaxHp() * 0.2); p.hp = Math.min(getEffMaxHp(), p.hp + heal);
-        spawn3DParticles(p.x, p.z, '#38bdf8', 18); spawnShockwave(p.x, p.z, 5.5, '#38bdf8'); addFloat(p.x, p.z, `SHIELD +${heal}`, '#38bdf8');
+        spawn3DParticles(p.x, p.z, '#38bdf8', 18); spawnShockwave(p.x, p.z, 5.5, '#38bdf8');
+        spawnSkillSpires(p.x, p.z, 4.0, '#38bdf8', 6);
+        addFloat(p.x, p.z, `SHIELD +${heal}`, '#38bdf8');
       } else if (slot === 3) {
-        p.frenzy = 220; p.vx += Math.sin(p.angle) * 0.6; p.vz += Math.cos(p.angle) * 0.6;
-        state.shakeMag = 0.45; spawn3DParticles(p.x, p.z, '#c084fc', 20); spawnShockwave(p.x, p.z, 8.2, '#c084fc');
+        p.frenzy = 220; p.vx += Math.sin(p.angle) * 0.65; p.vz += Math.cos(p.angle) * 0.65;
+        state.shakeMag = 0.48; spawn3DParticles(p.x, p.z, '#c084fc', 22);
+        spawnShockwave(p.x, p.z, 8.2, '#c084fc'); spawnSkillSpires(p.x, p.z, 6.0, '#c084fc', 8);
         hitRadius(p.x, p.z, 8.2, Math.round(atk * 1.8));
         if (/Snare/i.test(skName)) state.enemies.forEach(e => { if (Math.hypot(e.x - p.x, e.z - p.z) < 10) e.frozen = 140; });
         if (h.id === 'victor' || /Wolf|Caucasus|Alpha/i.test(skName)) {
           p.werewolf = 360; addFloat(p.x, p.z, 'ALPHA WEREWOLF!', '#f43f5e');
         } else addFloat(p.x, p.z, 'FRENZY!', '#c084fc');
       } else if (slot === 4) {
-        state.shakeMag = 0.85; spawn3DParticles(p.x, p.z, h.glow, 32); spawnShockwave(p.x, p.z, 12.5, h.glow);
+        state.shakeMag = 0.85; spawn3DParticles(p.x, p.z, h.glow, 36);
+        spawnShockwave(p.x, p.z, 12.5, h.glow); spawnSkillSpires(p.x, p.z, 9.5, h.glow, 10);
         hitRadius(p.x, p.z, 12.5, Math.round(atk * 2.9));
         state.enemies.forEach(e => { if (Math.hypot(e.x - p.x, e.z - p.z) < 13) e.frozen = 110; });
         if (h.id === 'victor' || /Wolf|Caucasus|Alpha/i.test(skName)) {
@@ -2397,9 +2550,22 @@
         heroGroup.position.set(p.x, 0, p.z);
         heroGroup.rotation.y = p.angle;
         const ww = p.werewolf > 0;
-        heroGroup.scale.setScalar(ww ? 1.38 : 1.0);
+        heroGroup.scale.setScalar(ww ? 1.16 : 1.0);
         if (heroGroup.userData.headMeshes) heroGroup.userData.headMeshes.forEach(m => { m.visible = !ww; });
+        if (heroGroup.userData.hairGrp) heroGroup.userData.hairGrp.visible = !ww;
         if (heroGroup.userData.wolfGroup) heroGroup.userData.wolfGroup.visible = ww;
+        if (heroGroup.userData.wolfClaws) heroGroup.userData.wolfClaws.forEach(c => { c.visible = ww; });
+        if (heroGroup.userData.weapPivot) heroGroup.userData.weapPivot.visible = !ww;
+      }
+
+      if (state.vfxMeshes) {
+        state.vfxMeshes = state.vfxMeshes.filter(v => {
+          v.life--;
+          v.mesh.position.y += v.vy || 0;
+          if (v.mesh.material) v.mesh.material.opacity = Math.max(0, v.life / v.maxLife);
+          if (v.life <= 0) { dynamicGroup.remove(v.mesh); return false; }
+          return true;
+        });
       }
 
       // Dynamic Synth BGM Pulse (lightweight ambient bass note every ~0.6s)
@@ -2510,7 +2676,9 @@
             }
           }
         }
-        heroGroup.userData.weapPivot.rotation.x = p.swingAnim > 0 ? Math.sin((p.swingAnim / 12) * Math.PI) * 1.3 : 0;
+        if (!heroGroup.userData.weapInHand) {
+          heroGroup.userData.weapPivot.rotation.x = p.swingAnim > 0 ? Math.sin((p.swingAnim / 12) * Math.PI) * 1.3 : 0;
+        }
         if (heroGroup.userData.slashArc) {
           heroGroup.userData.slashArc.material.opacity = p.swingAnim > 0 ? Math.min(0.88, p.swingAnim / 10) : 0;
           heroGroup.userData.slashArc.rotation.z = (12 - p.swingAnim) * 0.12;
@@ -2521,6 +2689,14 @@
         }
         heroLight.position.set(p.x, 3.2, p.z);
         for (const m of activeMixers) m.update(dt * 0.016);
+        if (heroGroup.userData.humanHeadBone && heroGroup.userData.lockedHeadScale) {
+          heroGroup.userData.humanHeadBone.scale.setScalar(heroGroup.userData.lockedHeadScale);
+        }
+        for (const e of state.enemies) {
+          if (e.mesh?.userData?.humanHeadBone && e.mesh.userData.lockedHeadScale) {
+            e.mesh.userData.humanHeadBone.scale.setScalar(e.mesh.userData.lockedHeadScale);
+          }
+        }
       }
 
       state.projectiles = state.projectiles.filter(pr => {
@@ -2689,17 +2865,28 @@
       });
 
       if (state.enemies.length === 0 && !state.portal) {
-        const px = p.x + 6 > 42 ? p.x - 6 : p.x + 6;
+        const px = p.x + 7 > 42 ? p.x - 7 : p.x + 7;
         state.portal = { x: px, z: p.z };
         if (hasWebGL) {
-          const pm = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.25, 10, 24), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
-          pm.position.set(px, 2.0, p.z); dynamicGroup.add(pm); state.portal.mesh = pm;
+          const pg = new THREE.Group();
+          const stMat = new THREE.MeshStandardMaterial({ color: 0x1e1b2e, roughness: 0.7, metalness: 0.4 });
+          const pL = new THREE.Mesh(new THREE.BoxGeometry(0.65, 4.2, 0.75), stMat); pL.position.set(-1.6, 2.1, 0);
+          const pR = new THREE.Mesh(new THREE.BoxGeometry(0.65, 4.2, 0.75), stMat); pR.position.set(1.6, 2.1, 0);
+          const arch = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.7, 0.85), stMat); arch.position.set(0, 4.35, 0);
+          const runeRing = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.14, 8, 28), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+          runeRing.position.set(0, 2.25, 0);
+          const vortex = new THREE.Mesh(new THREE.CircleGeometry(1.38, 24), new THREE.MeshBasicMaterial({ color: 0x7e22ce, side: THREE.DoubleSide, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending }));
+          vortex.position.set(0, 2.25, 0);
+          pg.add(pL, pR, arch, runeRing, vortex);
+          pg.position.set(px, 0, p.z);
+          pg.userData.ring = runeRing;
+          dynamicGroup.add(pg); state.portal.mesh = pg;
         }
         $('btn-portal-next').classList.remove('hidden'); saveGame();
       }
       if (state.portal) {
-        if (state.portal.mesh) state.portal.mesh.rotation.y += 0.06;
-        if (Math.hypot(p.x - state.portal.x, p.z - state.portal.z) < 2.4) { advanceLevel(); return; }
+        if (state.portal.mesh?.userData?.ring) state.portal.mesh.userData.ring.rotation.z += 0.05;
+        if (Math.hypot(p.x - state.portal.x, p.z - state.portal.z) < 2.6) { advanceLevel(); return; }
       }
 
       state.particles = state.particles.filter(pt => {
