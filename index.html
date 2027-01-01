@@ -425,44 +425,44 @@
   </div>
 
   <!-- SCREEN 9: SETTINGS & DEVELOPER MODE -->
-  <div id="screen-settings" class="hidden fixed inset-0 bg-black/85 z-40 flex items-center justify-center p-4">
-    <div class="gothic-panel rounded-2xl p-4 sm:p-5 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-3 text-xs">
-      <div class="flex items-center justify-between border-b border-[#3a2d20] pb-2">
-        <h2 class="text-base font-bold gothic-gold">Settings &amp; Developer Mode</h2>
-        <button id="btn-close-settings" class="px-3 py-1 rounded-lg border border-[#4a3b2c] text-xs font-bold text-[#cbbda9] cursor-pointer">Close</button>
+  <div id="screen-settings" class="hidden fixed inset-0 bg-black/85 z-40 flex items-center justify-center p-2">
+    <div class="gothic-panel rounded-2xl p-3 sm:p-4 max-w-lg w-full max-h-[94vh] overflow-y-auto space-y-2 text-[11px]">
+      <div class="flex items-center justify-between border-b border-[#3a2d20] pb-1.5">
+        <h2 class="text-sm font-bold gothic-gold">Settings &amp; Developer Mode</h2>
+        <button id="btn-close-settings" class="px-2.5 py-1 rounded-lg border border-[#4a3b2c] text-[11px] font-bold text-[#cbbda9] cursor-pointer">Close</button>
       </div>
-      <div class="grid grid-cols-3 gap-2">
-        <button id="set-mute" class="px-2 py-2 rounded-lg bg-[#110d15] border border-[#3a2d20] font-bold text-amber-200 cursor-pointer">SFX: ON</button>
-        <button id="set-cam-reset" class="px-2 py-2 rounded-lg bg-[#110d15] border border-[#3a2d20] font-bold text-sky-200 cursor-pointer">Reset Cam</button>
-        <button id="set-reset-save" class="px-2 py-2 rounded-lg bg-[#1b0b0e] border border-red-900/60 font-bold text-red-300 cursor-pointer">Reset Save</button>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button id="set-mute" class="px-2 py-1.5 rounded-lg bg-[#110d15] border border-[#3a2d20] font-bold text-amber-200 cursor-pointer">SFX: ON</button>
+        <button id="set-cam-reset" class="px-2 py-1.5 rounded-lg bg-[#110d15] border border-[#3a2d20] font-bold text-sky-200 cursor-pointer">Reset Cam</button>
+        <button id="set-reset-save" class="px-2 py-1.5 rounded-lg bg-[#1b0b0e] border border-red-900/60 font-bold text-red-300 cursor-pointer">Reset Save</button>
       </div>
 
       <!-- Developer Login -->
-      <div id="dev-login-box" class="p-3 rounded-xl bg-[#0c0912] border border-[#3a2d20] space-y-2">
-        <div class="font-bold text-purple-300">Developer Mode Access</div>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="dev-user" type="text" placeholder="Account" class="px-2.5 py-1.5 rounded bg-[#070609] border border-[#4a3b2c] text-white" />
-          <input id="dev-pass" type="password" placeholder="Password" class="px-2.5 py-1.5 rounded bg-[#070609] border border-[#4a3b2c] text-white" />
-        </div>
+      <div id="dev-login-box" class="p-2.5 rounded-xl bg-[#0c0912] border border-[#3a2d20] space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <button id="btn-dev-login" class="px-4 py-1.5 rounded-lg bg-purple-700 text-white font-bold cursor-pointer">Unlock Dev Mode</button>
-          <span id="dev-status" class="text-[11px] text-[#9e8a72]">Locked</span>
+          <span class="font-bold text-purple-300">Developer Mode Access</span>
+          <span id="dev-status" class="text-[10px] text-[#9e8a72]">Locked</span>
+        </div>
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5">
+          <input id="dev-user" type="text" placeholder="Account" class="px-2 py-1 rounded bg-[#070609] border border-[#4a3b2c] text-white" />
+          <input id="dev-pass" type="password" placeholder="Password" class="px-2 py-1 rounded bg-[#070609] border border-[#4a3b2c] text-white" />
+          <button id="btn-dev-login" class="px-3 py-1 rounded-lg bg-purple-700 text-white font-bold cursor-pointer shrink-0">Unlock</button>
         </div>
       </div>
 
       <!-- Unlocked Developer Tools -->
-      <div id="dev-panel" class="hidden p-3 rounded-xl bg-[#100b1a] border border-purple-500/60 space-y-2.5">
-        <div class="font-bold text-emerald-300">✓ Developer Mode Active — All Levels &amp; Unlocks Enabled</div>
-        <div class="grid grid-cols-[minmax(0,1fr)_56px_auto] gap-2 items-center">
-          <select id="dev-realm" class="min-w-0 w-full px-2 py-1.5 rounded bg-[#070609] border border-[#4a3b2c] text-white truncate"></select>
-          <input id="dev-lvl" type="number" min="1" max="40" value="1" class="w-full px-1.5 py-1.5 rounded bg-[#070609] border border-[#4a3b2c] text-white text-center" />
-          <button id="btn-dev-jump" class="px-3 py-1.5 rounded-lg bg-[#8a602c] text-white font-bold cursor-pointer shrink-0">Jump</button>
+      <div id="dev-panel" class="hidden p-2.5 rounded-xl bg-[#100b1a] border border-purple-500/60 space-y-1.5">
+        <div class="font-bold text-emerald-300 text-[11px]">✓ Developer Mode Active — All Levels &amp; Unlocks Enabled</div>
+        <div class="grid grid-cols-[minmax(0,1fr)_52px_auto] gap-1.5 items-center">
+          <select id="dev-realm" class="min-w-0 w-full px-2 py-1 rounded bg-[#070609] border border-[#4a3b2c] text-white truncate"></select>
+          <input id="dev-lvl" type="number" min="1" max="40" value="1" class="w-full px-1 py-1 rounded bg-[#070609] border border-[#4a3b2c] text-white text-center" />
+          <button id="btn-dev-jump" class="px-2.5 py-1 rounded-lg bg-[#8a602c] text-white font-bold cursor-pointer shrink-0">Jump</button>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-dev-god" class="px-2 py-1.5 rounded-lg bg-[#161224] border border-amber-500/50 text-amber-300 font-bold cursor-pointer">God Mode: OFF</button>
-          <button id="btn-dev-unlock-all" class="px-2 py-1.5 rounded-lg bg-[#161224] border border-emerald-500/50 text-emerald-300 font-bold cursor-pointer">Unlock All 154 Gear &amp; Codex</button>
-          <button id="btn-dev-shards" class="px-2 py-1.5 rounded-lg bg-[#161224] border border-sky-500/50 text-sky-300 font-bold cursor-pointer">+99,999 Shards &amp; Max Stats</button>
-          <button id="btn-dev-clear" class="px-2 py-1.5 rounded-lg bg-[#161224] border border-rose-500/50 text-rose-300 font-bold cursor-pointer">Instant Clear Floor</button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-dev-god" class="px-2 py-1 rounded-lg bg-[#161224] border border-amber-500/50 text-amber-300 font-bold cursor-pointer">God Mode: OFF</button>
+          <button id="btn-dev-unlock-all" class="px-2 py-1 rounded-lg bg-[#161224] border border-emerald-500/50 text-emerald-300 font-bold cursor-pointer">Unlock All 154 Gear &amp; Codex</button>
+          <button id="btn-dev-shards" class="px-2 py-1 rounded-lg bg-[#161224] border border-sky-500/50 text-sky-300 font-bold cursor-pointer">+99,999 Shards &amp; Max Stats</button>
+          <button id="btn-dev-clear" class="px-2 py-1 rounded-lg bg-[#161224] border border-rose-500/50 text-rose-300 font-bold cursor-pointer">Instant Clear Floor</button>
         </div>
       </div>
     </div>
@@ -627,19 +627,23 @@
       let hash = 0;
       for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
       const absH = Math.abs(hash);
+      const isBeast = /Hound|Beast|Wyrm|Drake|Wolf|Crawler|Skitterer|Lurker|Burrower|Swarmer|Fiend/i.test(name);
+      const isTraitor = /Merc|Sniper|Sector-7|Julian|Traitor/i.test(name);
       const isCaster = /Geomancer|Shaman|Pyromancer|Flame-Caster|Weaver|Spitter|Siren|Warlock|Sorcerer|Acolyte|Mage|Seer|Banshee|Wraith|Seraph/i.test(name);
-      const isAssassin = /Stalker|Scout|Rogue|Assassin|Merc|Runner|Sniper|Trapper|Dancer|Skitterer|Lurker|Shredder|Creeper|Phantom|Shade|Hunter/i.test(name);
-      const isBrute = /Brute|Golem|Titan|Colossus|Juggernaut|Overlord|Silverback|Destroyer|Abomination|Keeper|Warden|Sentinel|Guardian|Carapace|General|Knight|Paladin|Praetorian/i.test(name);
+      const isAssassin = /Stalker|Scout|Rogue|Assassin|Runner|Trapper|Dancer|Shredder|Creeper|Phantom|Shade|Hunter/i.test(name);
+      const isBrute = /Brute|Golem|Titan|Colossus|Juggernaut|Overlord|Silverback|Destroyer|Abomination|Keeper|Raider|Berserker/i.test(name);
+      const isPaladin = /Warden|Sentinel|Guardian|Carapace|General|Knight|Paladin|Praetorian/i.test(name);
       const isFlyer = /Drake|Shrieker|Gargoyle|Flyer|Seraph|Wyrm/i.test(name);
       const palette = [0xef4444, 0xf97316, 0xa855f7, 0x22c55e, 0x38bdf8, 0xeab308, 0xf43f5e, 0x14b8a6, 0x84cc16, 0x6366f1];
       const tint = palette[absH % palette.length];
+      const modelKey = isBeast ? 'fox' : isTraitor ? 'soldier' : isCaster ? 'skelMage' : isBrute ? 'barbarian' : isPaladin ? (absH % 2 === 0 ? 'knight' : 'skelWar') : isAssassin ? (absH % 2 === 0 ? 'rogue' : 'skelRogue') : (absH % 2 === 0 ? 'skelMin' : 'skelWar');
       return {
-        modelKey: isCaster ? 'skelMage' : isAssassin ? 'skelRogue' : isBrute ? 'skelWar' : (absH % 2 === 0 ? 'skelMin' : 'skelWar'),
+        modelKey,
         tint,
         scale: isBrute ? 1.28 + (absH % 3) * 0.1 : isAssassin ? 0.92 + (absH % 2) * 0.08 : 1.0 + (absH % 3) * 0.07,
         hpMult: isBrute ? 1.38 : isAssassin ? 0.84 : isCaster ? 0.9 : 1.05,
         atkMult: isAssassin ? 1.22 : isCaster ? 1.15 : isBrute ? 1.12 : 1.0,
-        spdMult: isAssassin ? 1.32 : isFlyer ? 1.22 : isBrute ? 0.82 : 1.0,
+        spdMult: isBeast || isAssassin ? 1.3 : isFlyer ? 1.22 : isBrute ? 0.82 : 1.0,
         ranged: isCaster || /Sniper|Spitter|Dart|Blowgun/i.test(name),
         hasAura: isCaster || isFlyer || (absH % 5 === 0)
       };
@@ -667,7 +671,7 @@
     let activeMixers = [];
     const GLTF_CACHE = {
       knight: null, barbarian: null, mage: null, rogue: null, soldier: null, xbot: null,
-      skelWar: null, skelMage: null, skelRogue: null, skelMin: null,
+      fox: null, skelWar: null, skelMage: null, skelRogue: null, skelMin: null,
       wallGate: null, wallArch: null, wallPlain: null, pillar: null,
       torch: null, rubble: null, chestGold: null
     };
@@ -866,6 +870,7 @@
         loadGlb('Rogue_Hooded.glb', 'rogue', refreshHero);
         loadGlb('Soldier.glb', 'soldier', refreshHero);
         loadGlb('Xbot.glb', 'xbot', refreshHero);
+        loadGlb('Fox.glb', 'fox');
         loadGlb('Skeleton_Warrior.glb', 'skelWar');
         loadGlb('Skeleton_Mage.glb', 'skelMage');
         loadGlb('Skeleton_Rogue.glb', 'skelRogue');
@@ -999,6 +1004,7 @@
           }
         });
         g.add(model);
+        g.userData.humanModel = model;
         const mixer = new THREE.AnimationMixer(model);
         const clips = gltf.animations || [];
         const idleClip = stripHeadScaleTracks(clips.find(c => /idle/i.test(c.name)) || clips[0]);
@@ -1014,16 +1020,17 @@
       }
 
       // Distinct 3D Armor Silhouette Accessories (clean fitted gear, no chunky spheres)
+      g.userData.humanExtras = [];
       const style = h.armorStyle || (OUTFITS_CATALOG.find(o => o.id === h.outfitId)?.style) || h.id;
       if (style === 'mystic' || style === 'regalia' || h.id === 'elara' || h.id === 'vespera') {
         const halo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.035, 8, 24), new THREE.MeshBasicMaterial({ color: h.glow || '#38bdf8' }));
         halo.position.set(0, 2.25, -0.32);
-        g.add(halo);
+        g.add(halo); g.userData.humanExtras.push(halo);
       }
       if (style === 'tactical' || style === 'exo' || h.id === 'jax') {
         const pack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.18), new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: h.glow || '#fb923c', emissiveIntensity: 0.4, metalness: 0.8 }));
         pack.position.set(0, 1.65, -0.28);
-        g.add(pack);
+        g.add(pack); g.userData.humanExtras.push(pack);
       }
 
       // Sleek Tapered Draped Cape (only for non-tactical/non-exo styles)
@@ -1032,7 +1039,7 @@
         const capeMat = new THREE.MeshStandardMaterial({ color: h.cloak || '#3a221d', roughness: 0.78, side: THREE.DoubleSide });
         const capeMesh = new THREE.Mesh(capeGeo, capeMat);
         capeMesh.position.set(0, 1.35, -0.18); capeMesh.rotation.x = 0.14;
-        g.add(capeMesh);
+        g.add(capeMesh); g.userData.humanExtras.push(capeMesh);
       }
 
       // 3D Raven Wings
@@ -1058,21 +1065,67 @@
         }
       }
 
-      // Sleek Dark-Obsidian Alpha Werewolf Transformation
+      // Full-Body 3D Alpha Werewolf Beast Transformation
       const wolfGroup = new THREE.Group();
-      const furMat = new THREE.MeshStandardMaterial({ color: 0x18151c, emissive: 0x5c1118, emissiveIntensity: 0.4, roughness: 0.75 });
-      const wSkull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34, 1), furMat); wSkull.position.set(0, 2.48, 0.04); wSkull.scale.set(0.95, 0.92, 1.15);
-      const wSnout = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 6), furMat); wSnout.position.set(0, 2.42, 0.42); wSnout.rotation.x = Math.PI / 2;
-      const wMane = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.65, 6), furMat); wMane.position.set(0, 2.15, -0.1); wMane.rotation.x = 0.25;
+      const furMat = new THREE.MeshStandardMaterial({ color: 0x1a151e, emissive: 0x450a0a, emissiveIntensity: 0.45, roughness: 0.78 });
+      const bellyMat = new THREE.MeshStandardMaterial({ color: 0x2b2129, roughness: 0.85 });
+      const beastClawMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0xef4444, emissiveIntensity: 0.8, metalness: 0.85, roughness: 0.2 });
+
+      // Hunched Muscular Torso + Pelvis + Mane
+      const wTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.34, 1.15, 7), furMat);
+      wTorso.position.set(0, 1.58, 0.08); wTorso.rotation.x = 0.26;
+      const wChest = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48, 1), bellyMat);
+      wChest.position.set(0, 1.85, 0.16); wChest.scale.set(1.12, 0.88, 0.92);
+      const wMane = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.85, 6), furMat);
+      wMane.position.set(0, 2.08, -0.08); wMane.rotation.x = -0.35;
+
+      // Wolf Head + Snout + Fangs + Ears + Glowing Eyes
+      const wHead = new THREE.Group();
+      wHead.position.set(0, 2.38, 0.28);
+      const wSkull = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 1), furMat); wSkull.scale.set(0.92, 0.9, 1.15);
+      const wSnout = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.46, 6), furMat); wSnout.position.set(0, -0.05, 0.36); wSnout.rotation.x = Math.PI / 2;
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a4b });
-      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), eyeMat); eyeL.position.set(-0.14, 2.55, 0.34);
-      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), eyeMat); eyeR.position.set(0.14, 2.55, 0.34);
-      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 4), furMat); earL.position.set(-0.22, 2.86, -0.02); earL.rotation.z = 0.32; earL.rotation.x = -0.25;
-      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 4), furMat); earR.position.set(0.22, 2.86, -0.02); earR.rotation.z = -0.32; earR.rotation.x = -0.25;
-      wolfGroup.add(wSkull, wSnout, wMane, eyeL, eyeR, earL, earR);
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 6), eyeMat); eyeL.position.set(-0.13, 0.06, 0.28);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 6), eyeMat); eyeR.position.set(0.13, 0.06, 0.28);
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 4), furMat); earL.position.set(-0.2, 0.34, -0.04); earL.rotation.z = 0.32; earL.rotation.x = -0.25;
+      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 4), furMat); earR.position.set(0.2, 0.34, -0.04); earR.rotation.z = -0.32; earR.rotation.x = -0.25;
+      wHead.add(wSkull, wSnout, eyeL, eyeR, earL, earR);
+
+      // Articulated Muscular Arms + Claws
+      const makeWolfArm = (sd) => {
+        const arm = new THREE.Group();
+        arm.position.set(sd * 0.56, 1.98, 0.14);
+        const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.95, 6), furMat);
+        upper.position.set(0, -0.4, 0.12); upper.rotation.x = -0.45;
+        arm.add(upper);
+        for (let c = -1; c <= 1; c++) {
+          const cl = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.48, 4), beastClawMat);
+          cl.position.set(c * 0.055, -0.82, 0.44); cl.rotation.x = Math.PI * 0.58;
+          arm.add(cl);
+        }
+        return arm;
+      };
+      const wArmL = makeWolfArm(-1), wArmR = makeWolfArm(1);
+
+      // Articulated Digitigrade Legs + Tail
+      const makeWolfLeg = (sd) => {
+        const leg = new THREE.Group();
+        leg.position.set(sd * 0.25, 1.05, 0);
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 1.05, 6), furMat);
+        thigh.position.y = -0.5; leg.add(thigh);
+        return leg;
+      };
+      const wLegL = makeWolfLeg(-1), wLegR = makeWolfLeg(1);
+      const wTail = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.95, 5), furMat);
+      wTail.position.set(0, 1.05, -0.46); wTail.rotation.x = -1.15;
+
+      wolfGroup.add(wTorso, wChest, wMane, wHead, wArmL, wArmR, wLegL, wLegR, wTail);
       wolfGroup.visible = false;
       g.add(wolfGroup);
       g.userData.wolfGroup = wolfGroup;
+      g.userData.wArmL = wArmL; g.userData.wArmR = wArmR;
+      g.userData.wLegL = wLegL; g.userData.wLegR = wLegR;
+      g.userData.wTail = wTail;
 
       // Attach Weapons Directly Inside Hand Bones with Forward Grip Orientation!
       const weapPivot = buildWeapon3DMesh(h.weapon, h.weaponShape || 0, h.glow || '#f59e0b');
@@ -1259,30 +1312,45 @@
         }
       }
 
-      const gltf = e.boss
-        ? (/Malakor|Weaver|Geomancer/i.test(e.name) ? (GLTF_CACHE.skelMage || GLTF_CACHE.skelWar) : (GLTF_CACHE.skelWar || GLTF_CACHE.skelMage))
-        : (GLTF_CACHE[tr.modelKey] || GLTF_CACHE.skelMin || GLTF_CACHE.skelWar);
+      const bossKey = /Julian/i.test(e.name) ? 'soldier' : /Goliath|Tyrant/i.test(e.name) ? 'barbarian' : /Forge|Fallen/i.test(e.name) ? 'knight' : /Malakor|Weaver|Geomancer/i.test(e.name) ? 'skelMage' : 'skelWar';
+      const eKey = e.boss ? bossKey : tr.modelKey;
+      const gltf = GLTF_CACHE[eKey] || GLTF_CACHE.skelMin || GLTF_CACHE.skelWar;
 
       if (gltf && typeof THREE.SkeletonUtils !== 'undefined') {
         const model = THREE.SkeletonUtils.clone(gltf.scene);
-        model.scale.set(1.16 * s, 1.48 * s, 1.16 * s);
+        if (eKey === 'fox') model.scale.setScalar(0.025 * s);
+        else if (eKey === 'soldier') model.scale.setScalar(1.38 * s);
+        else model.scale.set(1.16 * s, 1.48 * s, 1.16 * s);
+
         const tintCol = new THREE.Color(e.boss ? (/Malakor/i.test(e.name) ? 0xbe123c : 0x991b1b) : tr.tint);
+        let eRightHand = null;
         model.traverse((obj) => {
-          if (obj.isBone && obj.name.toLowerCase() === 'head') { obj.scale.setScalar(0.46); g.userData.humanHeadBone = obj; g.userData.lockedHeadScale = 0.46; }
+          if (obj.isBone) {
+            const bn = obj.name.toLowerCase();
+            if (bn === 'head') { obj.scale.setScalar(0.46); g.userData.humanHeadBone = obj; g.userData.lockedHeadScale = 0.46; }
+            if (bn === 'handslot.r' || bn === 'mixamorig:righthand') eRightHand = obj;
+          }
           if (obj.isMesh && obj.material) {
+            if (/sword|shield|staff|wand|axe|hammer|bow|dagger|book|weapon|blade|spellbook|quiver|gun|rifle/i.test(obj.name)) { obj.visible = false; return; }
             obj.castShadow = true;
             obj.material = obj.material.clone();
-            if (obj.material.color) obj.material.color.lerp(tintCol, e.boss ? 0.42 : 0.32);
+            if (obj.material.color) obj.material.color.lerp(tintCol, e.boss ? 0.36 : 0.28);
             if (!g.userData.bodyMat) g.userData.bodyMat = obj.material;
           }
         });
         g.add(model);
-        const wPick = WEAPONS_CATALOG[Math.abs((e.name.length * 7 + (e.name.charCodeAt(0) || 0))) % WEAPONS_CATALOG.length];
-        if (wPick) {
-          const eWep = buildWeapon3DMesh(wPick.weapon, wPick.shape, wPick.glow);
-          eWep.scale.setScalar(s * 0.9);
-          eWep.position.set(0.65 * s, 1.35 * s, 0.35 * s);
-          g.add(eWep);
+        if (eKey !== 'fox') {
+          const wPick = WEAPONS_CATALOG[Math.abs((e.name.length * 7 + (e.name.charCodeAt(0) || 0))) % WEAPONS_CATALOG.length];
+          if (wPick) {
+            const eWep = buildWeapon3DMesh(wPick.weapon, wPick.shape, wPick.glow);
+            if (eRightHand) {
+              eWep.scale.setScalar(eKey === 'soldier' ? 0.56 : 0.68);
+              eWep.rotation.set(eKey === 'soldier' ? Math.PI / 2 : -Math.PI / 2, 0, 0);
+              eRightHand.add(eWep);
+            } else {
+              eWep.scale.setScalar(s * 0.85); eWep.position.set(0.6 * s, 1.35 * s, 0.3 * s); g.add(eWep);
+            }
+          }
         }
         const mixer = new THREE.AnimationMixer(model);
         const clips = gltf.animations || [];
@@ -1832,13 +1900,21 @@
       filtered.forEach(item => {
         const isEq = (state.equippedWeapon && state.equippedWeapon.id === item.id) || (state.equippedArmor && state.equippedArmor.id === item.id);
         const col = item.rarity === 'Legendary' ? 'text-amber-400 border-amber-500/60' : item.rarity === 'Epic' ? 'text-purple-300 border-purple-500/60' : item.rarity === 'Rare' ? 'text-sky-300 border-sky-500/60' : 'text-[#d6cbb8] border-[#4a3b2c]';
+        const iconPath = item.slot === 'weapon'
+          ? 'M21.71 2.29a1 1 0 00-1.42 0l-11 11-2.58-2.58-1.42 1.42 2.29 2.29L3 19l2 2 4.58-4.58 2.29 2.29 1.42-1.42-2.58-2.58 11-11a1 1 0 000-1.42z'
+          : 'M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z';
         const plus = item.plus || 0;
         const card = document.createElement('div');
         card.className = `p-3 rounded-xl bg-[#110d15] border ${col} flex items-center justify-between gap-2`;
         card.innerHTML = `
-          <div>
-            <div class="font-bold">${item.name}${plus ? ` <span class="text-emerald-400">+${plus}</span>` : ''}</div>
-            <div class="text-[11px] text-[#9e8a72]">${item.rarity} ${item.slot.toUpperCase()} • +${item.bonusAtk} ATK, +${item.bonusDef} DEF, +${item.bonusHp} HP</div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-[#08060c] border ${col} flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="${iconPath}"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold truncate">${item.name}${plus ? ` <span class="text-emerald-400">+${plus}</span>` : ''}</div>
+              <div class="text-[11px] text-[#9e8a72]">${item.rarity} ${item.slot.toUpperCase()} • +${item.bonusAtk} ATK, +${item.bonusDef} DEF, +${item.bonusHp} HP</div>
+            </div>
           </div>
           <div class="flex gap-1.5">
             ${plus < 10 ? `<button class="btn-upg px-2 py-1.5 rounded-lg bg-[#1d1628] border border-purple-500/50 text-purple-200 font-bold text-[10px] cursor-pointer">+Upg (35)</button>` : ''}
@@ -2068,39 +2144,15 @@
         cs3d.renderer.render(cs3d.scene, cs3d.cam);
       }
 
-      // 1. Translucent atmospheric backdrop over 3D stage
+      // 1. Subtle top/bottom edge vignette over 3D stage (keep center 100% clear)
       csCtx.clearRect(0, 0, w, h);
       const g = csCtx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, 'rgba(4,3,8,0.65)'); g.addColorStop(0.5, (s.bg || '#140c18') + '66'); g.addColorStop(1, 'rgba(5,3,7,0.8)');
+      g.addColorStop(0, 'rgba(4,3,8,0.45)'); g.addColorStop(0.25, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(5,3,7,0.55)');
       csCtx.fillStyle = g; csCtx.fillRect(0, 0, w, h);
 
       const cx = w * 0.5 + Math.sin(t * 0.012) * 34;
       const cy = h * 0.43;
       const pulse = 115 + Math.sin(t * 0.05) * 18;
-
-      // 2. Subtle Atmospheric Rift Rings (keep center clear for 3D heroes)
-      csCtx.save();
-      csCtx.globalCompositeOperation = 'lighter';
-      const riftGlow = csCtx.createRadialGradient(cx, cy, 12, cx, cy, pulse * 2.4);
-      riftGlow.addColorStop(0, accent + '22');
-      riftGlow.addColorStop(0.5, accent + '14');
-      riftGlow.addColorStop(1, 'transparent');
-      csCtx.fillStyle = riftGlow;
-      csCtx.beginPath(); csCtx.arc(cx, cy, pulse * 2.4, 0, Math.PI * 2); csCtx.fill();
-
-      for (let r = 0; r < 3; r++) {
-        csCtx.save();
-        csCtx.translate(cx, cy);
-        csCtx.rotate(t * (0.012 + r * 0.006) * (r % 2 === 0 ? 1 : -1));
-        csCtx.strokeStyle = accent + (r === 0 ? 'aa' : '55');
-        csCtx.lineWidth = 2.5 - r * 0.5;
-        csCtx.setLineDash([28 + r * 12, 18 + r * 8]);
-        csCtx.beginPath();
-        csCtx.ellipse(0, 0, pulse * (0.72 + r * 0.28), pulse * (0.48 + r * 0.2), 0, 0, Math.PI * 2);
-        csCtx.stroke();
-        csCtx.restore();
-      }
-      csCtx.restore();
 
       // 3. Mood-reactive VFX (rain, embers, crystals, void lightning, star flares)
       csCtx.save();
@@ -2301,8 +2353,24 @@
         const hz = (i < 2 ? 1 : -1) * (10 + (i * 3));
         state.hazards.push({ x: hx, z: hz, r: 2.8, cd: 0 });
       }
+      state.crates = [];
+      for (let i = 0; i < 6; i++) {
+        const cx = (i % 2 === 0 ? -1 : 1) * (8 + (i % 3) * 7);
+        const cz = -16 + i * 6.5;
+        const exp = i % 3 === 0;
+        let cm = null;
+        if (hasWebGL) {
+          cm = new THREE.Mesh(
+            exp ? new THREE.CylinderGeometry(0.55, 0.58, 1.1, 10) : new THREE.BoxGeometry(1.05, 1.0, 1.05),
+            new THREE.MeshStandardMaterial({ color: exp ? 0x991b1b : 0x78350f, emissive: exp ? 0xef4444 : 0x000000, emissiveIntensity: exp ? 0.5 : 0, roughness: 0.7 })
+          );
+          cm.position.set(cx, 0.55, cz); cm.castShadow = true;
+        }
+        state.crates.push({ x: cx, z: cz, explosive: exp, broken: false, mesh: cm });
+      }
 
       rebuild3DWorld();
+      if (hasWebGL && state.crates) state.crates.forEach(cr => { if (cr.mesh) dynamicGroup.add(cr.mesh); });
       if (hasWebGL) {
         const z = typeof camZoom !== 'undefined' ? camZoom : 1.0;
         camera.position.set(0, 16.5 * z, 15.8 * z);
@@ -2541,6 +2609,23 @@
 
     function hitRadius(x, z, rad, dmg) {
       state.enemies.forEach(e => { const d = Math.hypot(e.x - x, e.z - z); if (d <= rad + e.r) damageEnemy(e, dmg, Math.atan2(e.x - x, e.z - z)); });
+      if (state.crates) {
+        state.crates.forEach(cr => {
+          if (!cr.broken && Math.hypot(cr.x - x, cr.z - z) <= rad + 1.1) {
+            cr.broken = true;
+            if (cr.mesh && hasWebGL) dynamicGroup.remove(cr.mesh);
+            playSfx('hit');
+            if (cr.explosive) {
+              spawnShockwave(cr.x, cr.z, 7.5, '#ef4444'); spawn3DParticles(cr.x, cr.z, '#f97316', 18);
+              addFloat(cr.x, cr.z, 'BOOM!', '#fb923c');
+              state.enemies.forEach(e => { if (Math.hypot(e.x - cr.x, e.z - cr.z) < 7.5) damageEnemy(e, Math.round(dmg * 1.4), Math.atan2(e.x - cr.x, e.z - cr.z)); });
+            } else {
+              spawn3DParticles(cr.x, cr.z, '#d97706', 12);
+              spawnLoot3D(cr.x, cr.z, Math.random() < 0.4 ? 'orb' : 'shard', 14);
+            }
+          }
+        });
+      }
     }
 
     function damageEnemy(e, rawDmg, knockAng) {
@@ -2648,11 +2733,21 @@
         heroGroup.position.set(p.x, 0, p.z);
         heroGroup.rotation.y = p.angle;
         const ww = p.werewolf > 0;
-        heroGroup.scale.setScalar(ww ? 1.16 : 1.0);
+        heroGroup.scale.setScalar(ww ? 1.18 : 1.0);
+        if (heroGroup.userData.humanModel) heroGroup.userData.humanModel.visible = !ww;
+        if (heroGroup.userData.humanExtras) heroGroup.userData.humanExtras.forEach(m => { m.visible = !ww; });
         if (heroGroup.userData.headMeshes) heroGroup.userData.headMeshes.forEach(m => { m.visible = !ww; });
         if (heroGroup.userData.hairGrp) heroGroup.userData.hairGrp.visible = !ww;
-        if (heroGroup.userData.wolfGroup) heroGroup.userData.wolfGroup.visible = ww;
-        if (heroGroup.userData.wolfClaws) heroGroup.userData.wolfClaws.forEach(c => { c.visible = ww; });
+        if (heroGroup.userData.wolfGroup) {
+          heroGroup.userData.wolfGroup.visible = ww;
+          if (ww) {
+            const wSw = Math.sin(p.walkPhase * 1.2) * 0.45;
+            const atkSw = p.swingAnim > 0 ? Math.sin((p.swingAnim / 12) * Math.PI) * 1.35 : 0;
+            if (heroGroup.userData.wLegL) { heroGroup.userData.wLegL.rotation.x = wSw; heroGroup.userData.wLegR.rotation.x = -wSw; }
+            if (heroGroup.userData.wArmL) { heroGroup.userData.wArmL.rotation.x = -wSw - atkSw * 0.7; heroGroup.userData.wArmR.rotation.x = wSw - atkSw; }
+            if (heroGroup.userData.wTail) heroGroup.userData.wTail.rotation.z = Math.sin(state.tick * 0.18) * 0.3;
+          }
+        }
         if (heroGroup.userData.weapPivot) heroGroup.userData.weapPivot.visible = !ww;
       }
 
@@ -3065,14 +3160,21 @@
 
       // Project 3D Floating Damage & Enemy HP Bars onto 2D Overlay
       if (hasWebGL) {
-        fxCtx.font = 'bold 14px monospace'; fxCtx.textAlign = 'center';
+        fxCtx.textAlign = 'center';
         const v = new THREE.Vector3();
         for (const fl of state.floaters) {
           v.set(fl.x, fl.y, fl.z).project(camera);
           if (v.z < 1) {
             const sx = (v.x * 0.5 + 0.5) * fxCanvas.width, sy = (-v.y * 0.5 + 0.5) * fxCanvas.height;
-            fxCtx.fillStyle = '#000'; fxCtx.fillText(fl.text, sx + 1, sy + 1);
+            const isCrit = /CRIT|BOOM|PARRY|WEREWOLF/i.test(fl.text);
+            const alpha = Math.min(1, fl.life / 14);
+            fxCtx.save();
+            fxCtx.globalAlpha = alpha;
+            fxCtx.font = `bold ${isCrit ? 16 : 13}px Georgia, serif`;
+            fxCtx.lineWidth = 3; fxCtx.strokeStyle = 'rgba(0,0,0,0.9)';
+            fxCtx.strokeText(fl.text, sx, sy);
             fxCtx.fillStyle = fl.color; fxCtx.fillText(fl.text, sx, sy);
+            fxCtx.restore();
           }
         }
         for (const e of state.enemies) {
@@ -3085,9 +3187,10 @@
             const inBotLeft = sx < 165 && sy > H - 155;
             const inBotRight = sx > W - 255 && sy > H - 205;
             if (!inTopLeft && !inTopRight && !inBotLeft && !inBotRight) {
-              fxCtx.fillStyle = '#000'; fxCtx.fillRect(sx - 23, sy - 1, 46, 7);
+              fxCtx.fillStyle = 'rgba(8,6,12,0.88)'; fxCtx.fillRect(sx - 24, sy - 2, 48, 8);
+              fxCtx.strokeStyle = e.boss ? '#d4af37' : '#4a3b2c'; fxCtx.lineWidth = 1; fxCtx.strokeRect(sx - 24, sy - 2, 48, 8);
               fxCtx.fillStyle = e.boss ? '#fbbf24' : '#ef4444';
-              fxCtx.fillRect(sx - 22, sy, 44 * Math.max(0, e.hp / e.maxHp), 5);
+              fxCtx.fillRect(sx - 22, sy, 44 * Math.max(0, e.hp / e.maxHp), 4);
             }
           }
         }
