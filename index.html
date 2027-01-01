@@ -999,7 +999,7 @@
             obj.castShadow = true;
             obj.material = obj.material.clone();
             const isSkin = /skin|face|eye|mouth|teeth/i.test(obj.name) || /skin|face|eye/i.test(obj.material.name || '');
-            if (obj.material.color && !isSkin) obj.material.color.lerp(new THREE.Color(h.color), 0.28);
+            if (obj.material.color && !isSkin) obj.material.color.lerp(new THREE.Color(h.color), modelKey === 'xbot' ? 0.72 : 0.28);
             if (obj.material.envMapIntensity !== undefined) obj.material.envMapIntensity = 1.25;
           }
         });
@@ -1042,14 +1042,24 @@
         g.add(capeMesh); g.userData.humanExtras.push(capeMesh);
       }
 
-      // 3D Raven Wings
+      // Multi-Feather Segmented 3D Raven Wings
       if (h.wings) {
-        const wMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: h.glow || '#3b82f6', emissiveIntensity: 0.55, roughness: 0.4 });
-        const wL = new THREE.Mesh(new THREE.ConeGeometry(0.36, 2.0, 4), wMat);
-        wL.position.set(-0.82, 1.95, -0.42); wL.rotation.z = 0.95; wL.rotation.x = -0.2;
-        const wR = new THREE.Mesh(new THREE.ConeGeometry(0.36, 2.0, 4), wMat);
-        wR.position.set(0.82, 1.95, -0.42); wR.rotation.z = -0.95; wR.rotation.x = -0.2;
+        const wMat = new THREE.MeshStandardMaterial({ color: 0x0b1120, emissive: h.glow || '#3b82f6', emissiveIntensity: 0.42, roughness: 0.45, metalness: 0.3 });
+        const makeWing = (sd) => {
+          const wg = new THREE.Group();
+          wg.position.set(sd * 0.25, 1.85, -0.28);
+          for (let f = 0; f < 3; f++) {
+            const feather = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.35 - f * 0.22, 0.05), wMat);
+            feather.position.set(sd * (0.48 + f * 0.14), 0.28 - f * 0.28, -0.12 - f * 0.05);
+            feather.rotation.z = sd * (-0.85 - f * 0.22);
+            feather.rotation.x = -0.18;
+            wg.add(feather);
+          }
+          return wg;
+        };
+        const wL = makeWing(-1), wR = makeWing(1);
         g.add(wL, wR); g.userData.wL = wL; g.userData.wR = wR;
+        g.userData.humanExtras.push(wL, wR);
       }
 
       // 3D Custom Hairstyle - only shown on unhelmeted models so hair never clips through helmets/hats
@@ -1758,9 +1768,12 @@
         entries.forEach(name => {
           const kills = b[name] || 0;
           const isBoss = (name === r.boss || name === r.miniBoss);
+          const tr = getEnemyTrait(name);
+          const cat = isBoss ? 'BOSS' : tr.modelKey === 'fox' ? 'BEAST' : tr.modelKey === 'skelMage' ? 'CASTER' : tr.modelKey === 'barbarian' ? 'BRUTE' : tr.modelKey === 'soldier' ? 'TRAITOR' : (tr.modelKey === 'rogue' || tr.modelKey === 'skelRogue') ? 'ASSASSIN' : 'WARRIOR';
+          const catCol = isBoss ? 'text-amber-300 bg-amber-950/70' : cat === 'BEAST' ? 'text-emerald-300 bg-emerald-950/70' : cat === 'CASTER' ? 'text-purple-300 bg-purple-950/70' : cat === 'BRUTE' ? 'text-red-300 bg-red-950/70' : 'text-sky-300 bg-sky-950/70';
           const card = document.createElement('div');
           card.className = `px-2 py-1 rounded border text-[10px] ${kills > 0 ? 'bg-black/60 border-amber-500/40 text-[#efe3d2]' : 'bg-black/30 border-[#261d17] text-[#6b5e50]'}`;
-          card.innerHTML = `<div class="font-bold truncate">${isBoss ? '👑 ' : ''}${name}</div><div class="text-[9px] text-[#9e8a72]">${kills > 0 ? `Defeated: ${kills}` : 'Undiscovered'}</div>`;
+          card.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="font-bold truncate">${isBoss ? '👑 ' : ''}${name}</span><span class="text-[8px] px-1 rounded ${catCol} shrink-0">${cat}</span></div><div class="text-[9px] text-[#9e8a72]">${kills > 0 ? `Defeated: ${kills}` : 'Undiscovered'}</div>`;
           grid.appendChild(card);
         });
         sec.appendChild(grid);
@@ -2009,11 +2022,18 @@
     };
     $('ed-base').onchange = () => {
       const base = HEROES.find(h => h.id === $('ed-base').value); if (!base) return;
-      editingHero.id = base.id; editingHero.skills = [...base.skills];
+      const curName = $('ed-name').value.trim();
+      if (!curName || HEROES.some(h => h.name === curName)) $('ed-name').value = base.name;
+      editingHero.id = base.id; editingHero.name = $('ed-name').value.trim() || base.name; editingHero.skills = [...base.skills];
       editingHero.modelKey = null; editingHero.armorStyle = null;
+      const oKey = base.id === 'jax' ? 'soldier' : base.id === 'kael' ? 'xbot' : base.id === 'roxanne' ? 'barbarian' : (base.id === 'elara' || base.id === 'vespera') ? 'mage' : base.id === 'kren' ? 'rogue' : 'knight';
+      const oMatch = OUTFITS_CATALOG.find(o => o.modelKey === oKey) || OUTFITS_CATALOG[0];
+      editingHero.outfitId = oMatch.id; $('ed-outfit').value = oMatch.id;
       $('ed-col-armor').value = base.color; $('ed-col-cloak').value = base.cloak; $('ed-col-glow').value = base.glow;
       const wMatch = WEAPONS_CATALOG.find(w => w.weapon === base.weapon) || WEAPONS_CATALOG[0];
       $('ed-weapon').value = wMatch.id; $('ed-perk').value = base.perk; $('ed-wings').checked = !!base.wings;
+      $('ed-sl-hp').value = base.hp; $('ed-sl-atk').value = base.atk; $('ed-sl-def').value = base.def; $('ed-sl-spd').value = base.speed;
+      syncEditorReadouts();
       base.skills.forEach((sk, idx) => { $(`ed-sk-${idx + 1}`).value = sk; });
       refreshEditorPreview();
     };
@@ -2429,7 +2449,13 @@
       if (best) p.angle = Math.atan2(best.x - p.x, best.z - p.z);
     }
 
-    function addFloat(x, z, text, color = '#fff') { state.floaters.push({ x, y: 2.8 + (state.floaters.length % 4) * 0.55, z, text, color, life: 42 }); }
+    function addFloat(x, z, text, color = '#fff') {
+      let baseY = 2.7;
+      state.floaters.forEach(f => {
+        if (f.life > 24 && Math.hypot(f.x - x, f.z - z) < 1.2) baseY = Math.max(baseY, f.y + 0.95);
+      });
+      state.floaters.push({ x, y: baseY, z, text, color, life: 44 });
+    }
 
     function spawn3DParticles(x, z, colorHex, count = 8) {
       if (!hasWebGL) return;
