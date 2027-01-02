@@ -678,7 +678,7 @@
       wallGate: null, wallArch: null, wallPlain: null, pillar: null,
       torch: null, rubble: null, chestGold: null, woodChest: null
     };
-    const TEX_CACHE = { floorDiff: null, floorNor: null, wallDiff: null, wallNor: null, glowSprite: null };
+    const TEX_CACHE = { floorDiff: null, floorNor: null, floorRough: null, floorAO: null, wallDiff: null, wallNor: null, wallRough: null, wallAO: null, glowSprite: null };
 
     const sharedParticleGeo = typeof THREE !== 'undefined' ? new THREE.SphereGeometry(0.14, 4, 4) : null;
     const sharedShadowGeo = typeof THREE !== 'undefined' ? new THREE.CircleGeometry(1.1, 16) : null;
@@ -899,16 +899,23 @@
       TEX_CACHE.glowSprite = makeGlowSpriteTex();
       TEX_CACHE.slashTex = makeSlashTrailTex();
       const tl = new THREE.TextureLoader();
-      const loadRepTex = (url, rx, ry) => {
+      const maxAniso = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+      const loadRepTex = (url, rx, ry, isColor = false) => {
         const t = tl.load(url);
         t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
         t.repeat.set(rx, ry);
+        t.anisotropy = maxAniso;
+        if (isColor && typeof THREE.sRGBEncoding !== 'undefined') t.encoding = THREE.sRGBEncoding;
         return t;
       };
-      TEX_CACHE.floorDiff = loadRepTex('textures/cobblestone_floor_04_diff_1k.jpg', 10, 8);
+      TEX_CACHE.floorDiff = loadRepTex('textures/cobblestone_floor_04_diff_1k.jpg', 10, 8, true);
       TEX_CACHE.floorNor = loadRepTex('textures/cobblestone_floor_04_nor_1k.jpg', 10, 8);
-      TEX_CACHE.wallDiff = loadRepTex('textures/stone_tile_wall_diff_1k.jpg', 4, 1);
+      TEX_CACHE.floorRough = loadRepTex('textures/cobblestone_floor_04_rough_1k.jpg', 10, 8);
+      TEX_CACHE.floorAO = loadRepTex('textures/cobblestone_floor_04_ao_1k.jpg', 10, 8);
+      TEX_CACHE.wallDiff = loadRepTex('textures/stone_tile_wall_diff_1k.jpg', 4, 1, true);
       TEX_CACHE.wallNor = loadRepTex('textures/stone_tile_wall_nor_1k.jpg', 4, 1);
+      TEX_CACHE.wallRough = loadRepTex('textures/stone_tile_wall_rough_1k.jpg', 4, 1);
+      TEX_CACHE.wallAO = loadRepTex('textures/stone_tile_wall_ao_1k.jpg', 4, 1);
 
       if (typeof THREE.GLTFLoader !== 'undefined') {
         const gl = new THREE.GLTFLoader();
@@ -949,17 +956,25 @@
       }
     }
 
-    let mainDirLight = null;
+    let mainDirLight = null, sceneEnvTex = null, cinematicPass = null;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      renderer.toneMappingExposure = 1.16;
+      if (typeof THREE.sRGBEncoding !== 'undefined') renderer.outputEncoding = THREE.sRGBEncoding;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
       renderer.setPixelRatio(dpr);
       $('webgl-mount').appendChild(renderer.domElement);
       scene = new THREE.Scene();
+      if (typeof THREE.RoomEnvironment !== 'undefined' && typeof THREE.PMREMGenerator !== 'undefined') {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        sceneEnvTex = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+        scene.environment = sceneEnvTex;
+        pmrem.dispose();
+      }
       camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.5, 145);
       worldGroup = new THREE.Group();
       dynamicGroup = new THREE.Group();
@@ -971,8 +986,47 @@
         composer.setPixelRatio(dpr);
         composer.setSize(window.innerWidth, window.innerHeight);
         composer.addPass(new THREE.RenderPass(scene, camera));
-        bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.30, 0.28, 0.92);
+        bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.26, 0.30, 0.88);
         composer.addPass(bloomPass);
+        if (typeof THREE.ShaderPass !== 'undefined') {
+          const VanguardCinematicShader = {
+            uniforms: {
+              tDiffuse: { value: null },
+              uResolution: { value: new THREE.Vector2(window.innerWidth * dpr, window.innerHeight * dpr) },
+              uSharpen: { value: 0.38 }
+            },
+            vertexShader: `
+              varying vec2 vUv;
+              void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+            `,
+            fragmentShader: `
+              uniform sampler2D tDiffuse;
+              uniform vec2 uResolution;
+              uniform float uSharpen;
+              varying vec2 vUv;
+              void main() {
+                vec2 px = 1.0 / max(uResolution, vec2(1.0));
+                vec3 c = texture2D(tDiffuse, vUv).rgb;
+                vec3 n = texture2D(tDiffuse, vUv + vec2(0.0, px.y)).rgb;
+                vec3 s = texture2D(tDiffuse, vUv - vec2(0.0, px.y)).rgb;
+                vec3 e = texture2D(tDiffuse, vUv + vec2(px.x, 0.0)).rgb;
+                vec3 w = texture2D(tDiffuse, vUv - vec2(px.x, 0.0)).rgb;
+                vec3 sharp = clamp(c + (c * 4.0 - n - s - e - w) * uSharpen, 0.0, 1.0);
+                // Filmic dark-fantasy S-curve & warm/cool split toning
+                vec3 graded = sharp * sharp * (3.0 - 2.0 * sharp);
+                graded = mix(sharp, graded, 0.24);
+                float lum = dot(graded, vec3(0.299, 0.587, 0.114));
+                graded += mix(vec3(-0.012, -0.004, 0.022), vec3(0.026, 0.012, -0.012), smoothstep(0.18, 0.78, lum));
+                // Subtle cinematic edge vignette
+                float dist = distance(vUv, vec2(0.5));
+                graded *= smoothstep(0.95, 0.38, dist * 0.85);
+                gl_FragColor = vec4(clamp(graded, 0.0, 1.0), 1.0);
+              }
+            `
+          };
+          cinematicPass = new THREE.ShaderPass(VanguardCinematicShader);
+          composer.addPass(cinematicPass);
+        }
       }
       hasWebGL = true;
       preload3DAssets();
@@ -982,8 +1036,10 @@
       gfxQuality = q;
       if (!hasWebGL) return;
       renderer.shadowMap.enabled = (q === 'high');
-      renderer.setPixelRatio(q === 'high' ? Math.min(window.devicePixelRatio || 1, 1.25) : q === 'med' ? 1.0 : 0.78);
-      if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+      const dpr = q === 'high' ? Math.min(window.devicePixelRatio || 1, 2.0) : q === 'med' ? 1.0 : 0.78;
+      renderer.setPixelRatio(dpr);
+      if (composer) { composer.setPixelRatio(dpr); composer.setSize(window.innerWidth, window.innerHeight); }
+      if (cinematicPass) cinematicPass.uniforms.uResolution.value.set(window.innerWidth * dpr, window.innerHeight * dpr);
       if (state.running) rebuild3DWorld();
     }
 
@@ -1123,7 +1179,11 @@
             } else if (obj.material.color && !isSkin) {
               obj.material.color.lerp(new THREE.Color(h.color), 0.32);
             }
-            if (obj.material.envMapIntensity !== undefined) obj.material.envMapIntensity = 1.2;
+            if (!isSkin && /sword|axe|shield|helmet|armor|chest|cape|staff|wand|crossbow|knife|visor|plate/i.test(onm)) {
+              if (obj.material.roughness !== undefined) obj.material.roughness = Math.min(obj.material.roughness, 0.42);
+              if (obj.material.metalness !== undefined) obj.material.metalness = Math.max(obj.material.metalness, 0.34);
+            }
+            if (obj.material.envMapIntensity !== undefined) obj.material.envMapIntensity = 1.45;
           }
         });
         g.add(model);
@@ -1537,6 +1597,7 @@
             obj.castShadow = true;
             obj.material = obj.material.clone();
             if (obj.material.color) obj.material.color.lerp(tintCol, e.boss ? 0.36 : 0.28);
+            if (obj.material.envMapIntensity !== undefined) obj.material.envMapIntensity = 1.35;
             if (!g.userData.bodyMat) g.userData.bodyMat = obj.material;
           }
         });
@@ -1577,37 +1638,43 @@
       scene.background = new THREE.Color(realm.fogCol);
       scene.fog = new THREE.FogExp2(realm.fogCol, 0.017);
 
-      const hemi = new THREE.HemisphereLight(realm.torch, 0x050308, 0.65);
+      const hemi = new THREE.HemisphereLight(realm.torch, 0x050308, 0.72);
       worldGroup.add(hemi);
 
-      const dir = new THREE.DirectionalLight(0xffe6bd, 0.85);
+      const dir = new THREE.DirectionalLight(0xffe6bd, 1.05);
       dir.position.set(16, 26, 14);
       dir.castShadow = (gfxQuality === 'high');
-      dir.shadow.mapSize.width = 512; dir.shadow.mapSize.height = 512;
-      dir.shadow.camera.near = 2; dir.shadow.camera.far = 65;
-      dir.shadow.camera.left = -24; dir.shadow.camera.right = 24;
-      dir.shadow.camera.top = 24; dir.shadow.camera.bottom = -24;
-      dir.shadow.bias = -0.001;
+      dir.shadow.mapSize.width = 2048; dir.shadow.mapSize.height = 2048;
+      dir.shadow.camera.near = 2; dir.shadow.camera.far = 75;
+      dir.shadow.camera.left = -28; dir.shadow.camera.right = 28;
+      dir.shadow.camera.top = 28; dir.shadow.camera.bottom = -28;
+      dir.shadow.bias = -0.0004;
+      dir.shadow.normalBias = 0.02;
       mainDirLight = dir;
       worldGroup.add(dir);
       worldGroup.add(dir.target);
 
-      const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.45);
+      const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.62);
       rimLight.position.set(-22, 18, -18);
       worldGroup.add(rimLight);
 
       const floorGeo = new THREE.PlaneGeometry(ARENA_W, ARENA_H);
-      const realmFloorCols = [0x2a3322, 0x381b14, 0x261a3d, 0x161b2e, 0x241226];
+      if (floorGeo.attributes.uv) floorGeo.setAttribute('uv2', floorGeo.attributes.uv);
+      const realmFloorCols = [0x38422e, 0x452219, 0x30224a, 0x1e253d, 0x2e1730];
       const floorMat = TEX_CACHE.floorDiff
         ? new THREE.MeshStandardMaterial({
             map: TEX_CACHE.floorDiff,
             normalMap: gfxQuality !== 'low' ? TEX_CACHE.floorNor : null,
-            normalScale: new THREE.Vector2(1.45, 1.45),
+            normalScale: new THREE.Vector2(1.85, 1.85),
+            roughnessMap: gfxQuality !== 'low' ? TEX_CACHE.floorRough : null,
+            aoMap: gfxQuality !== 'low' ? TEX_CACHE.floorAO : null,
+            aoMapIntensity: 0.85,
             color: realmFloorCols[state.stageIdx] || realm.tile1,
             emissive: state.stageIdx === 1 ? 0x3b0d06 : state.stageIdx === 2 ? 0x1f0a36 : 0x000000,
-            emissiveIntensity: 0.35,
-            roughness: state.stageIdx >= 3 ? 0.35 : 0.58,
-            metalness: state.stageIdx >= 3 ? 0.35 : 0.15
+            emissiveIntensity: 0.28,
+            roughness: state.stageIdx >= 3 ? 0.55 : 0.78,
+            metalness: state.stageIdx >= 3 ? 0.28 : 0.14,
+            envMapIntensity: 1.25
           })
         : new THREE.MeshLambertMaterial({ map: makeStoneTexture(realm) });
       const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -1625,7 +1692,7 @@
       }
 
       // 3D Ambient Weather Particles (Rain / Embers / Arcane Dust / Void Sparks)
-      const wCount = gfxQuality === 'low' ? 35 : 90;
+      const wCount = gfxQuality === 'low' ? 35 : 110;
       const wGeo = new THREE.BufferGeometry();
       const wPos = new Float32Array(wCount * 3);
       for (let i = 0; i < wCount; i++) {
@@ -1640,35 +1707,59 @@
       worldGroup.userData.weather = weatherPts;
       worldGroup.add(weatherPts);
 
-      // Royal Gothic Woven Velvet Carpet Runner
-      const cc = document.createElement('canvas'); cc.width = 256; cc.height = 512;
+      // Royal Gothic Woven Velvet Carpet Runner (512x1024 PBR with Bump & Gold Trim)
+      const cc = document.createElement('canvas'); cc.width = 512; cc.height = 1024;
       const cx = cc.getContext('2d');
-      const baseCol = state.stageIdx === 2 ? '#290d3d' : state.stageIdx === 3 ? '#14204a' : '#420a0f';
-      const cg = cx.createLinearGradient(0, 0, 256, 0);
-      cg.addColorStop(0, '#090507'); cg.addColorStop(0.12, baseCol); cg.addColorStop(0.5, state.stageIdx === 2 ? '#3b1259' : state.stageIdx === 3 ? '#1e3373' : '#5e1017'); cg.addColorStop(0.88, baseCol); cg.addColorStop(1, '#090507');
-      cx.fillStyle = cg; cx.fillRect(0, 0, 256, 512);
-      for (let y = 0; y < 512; y += 4) {
-        cx.fillStyle = (y % 8 === 0) ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.12)';
-        cx.fillRect(14, y, 228, 2);
+      const bc = document.createElement('canvas'); bc.width = 512; bc.height = 1024;
+      const bx = bc.getContext('2d');
+      const baseCol = state.stageIdx === 2 ? '#2e0f45' : state.stageIdx === 3 ? '#162554' : '#4a0b11';
+      const cg = cx.createLinearGradient(0, 0, 512, 0);
+      cg.addColorStop(0, '#070406'); cg.addColorStop(0.10, baseCol); cg.addColorStop(0.5, state.stageIdx === 2 ? '#431566' : state.stageIdx === 3 ? '#213a82' : '#6b121a'); cg.addColorStop(0.90, baseCol); cg.addColorStop(1, '#070406');
+      cx.fillStyle = cg; cx.fillRect(0, 0, 512, 1024);
+      bx.fillStyle = '#404040'; bx.fillRect(0, 0, 512, 1024);
+      for (let y = 0; y < 1024; y += 4) {
+        cx.fillStyle = (y % 8 === 0) ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.14)';
+        cx.fillRect(28, y, 456, 2);
+        bx.fillStyle = (y % 8 === 0) ? '#686868' : '#282828';
+        bx.fillRect(28, y, 456, 2);
       }
-      cx.strokeStyle = '#d4af37'; cx.lineWidth = 7; cx.strokeRect(14, 0, 228, 512);
-      cx.strokeStyle = 'rgba(251,191,36,0.45)'; cx.lineWidth = 2; cx.strokeRect(26, 0, 204, 512);
-      for (let y = 64; y < 512; y += 128) {
-        cx.beginPath(); cx.moveTo(128, y - 34); cx.lineTo(164, y); cx.lineTo(128, y + 34); cx.lineTo(92, y); cx.closePath(); cx.stroke();
+      cx.strokeStyle = '#e2be53'; cx.lineWidth = 14; cx.strokeRect(28, 0, 456, 1024);
+      bx.strokeStyle = '#ffffff'; bx.lineWidth = 14; bx.strokeRect(28, 0, 456, 1024);
+      cx.strokeStyle = 'rgba(251,191,36,0.5)'; cx.lineWidth = 4; cx.strokeRect(52, 0, 408, 1024);
+      for (let y = 128; y < 1024; y += 256) {
+        cx.beginPath(); cx.moveTo(256, y - 68); cx.lineTo(328, y); cx.lineTo(256, y + 68); cx.lineTo(184, y); cx.closePath(); cx.stroke();
+        bx.strokeStyle = '#d0d0d0'; bx.lineWidth = 6;
+        bx.beginPath(); bx.moveTo(256, y - 68); bx.lineTo(328, y); bx.lineTo(256, y + 68); bx.lineTo(184, y); bx.closePath(); bx.stroke();
       }
       const cTex = new THREE.CanvasTexture(cc); cTex.wrapS = THREE.RepeatWrapping; cTex.wrapT = THREE.RepeatWrapping; cTex.repeat.set(1, 6);
-      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(5.0, ARENA_H - 6), new THREE.MeshStandardMaterial({ map: cTex, roughness: 0.88 }));
-      carpet.rotation.x = -Math.PI / 2; carpet.position.y = 0.02; carpet.receiveShadow = true;
+      if (typeof THREE.sRGBEncoding !== 'undefined') cTex.encoding = THREE.sRGBEncoding;
+      const bTex = new THREE.CanvasTexture(bc); bTex.wrapS = THREE.RepeatWrapping; bTex.wrapT = THREE.RepeatWrapping; bTex.repeat.set(1, 6);
+      const carpet = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.0, ARENA_H - 6),
+        new THREE.MeshStandardMaterial({ map: cTex, bumpMap: bTex, bumpScale: 0.045, roughness: 0.62, metalness: 0.2, envMapIntensity: 1.15 })
+      );
+      carpet.rotation.x = -Math.PI / 2; carpet.position.y = 0.022; carpet.receiveShadow = true;
       worldGroup.add(carpet);
 
-      // Sculpted KayKit Gothic Dungeon Perimeter Walls & Gated Archways
+      // Sculpted KayKit Gothic Dungeon Perimeter Walls & Gated Archways + Volumetric Cathedral God-Rays
       if (GLTF_CACHE.wallGate && GLTF_CACHE.wallPlain) {
+        const rayMat = gfxQuality === 'high' ? new THREE.MeshBasicMaterial({
+          color: realm.torch, transparent: true, opacity: 0.075, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        }) : null;
         for (let x = -44; x <= 44; x += 8) {
-          const src = (Math.abs(x) % 16 === 0) ? GLTF_CACHE.wallGate.scene : (GLTF_CACHE.wallArch ? GLTF_CACHE.wallArch.scene : GLTF_CACHE.wallPlain.scene);
+          const isGate = (Math.abs(x) % 16 === 0);
+          const src = isGate ? GLTF_CACHE.wallGate.scene : (GLTF_CACHE.wallArch ? GLTF_CACHE.wallArch.scene : GLTF_CACHE.wallPlain.scene);
           const w = src.clone();
           w.scale.setScalar(2.0);
           w.position.set(x, 0, -ARENA_H / 2 + 1);
+          w.traverse(o => { if (o.isMesh && o.material) { o.receiveShadow = true; if (o.material.envMapIntensity !== undefined) o.material.envMapIntensity = 1.25; } });
           worldGroup.add(w);
+          if (isGate && rayMat && Math.abs(x) <= 32) {
+            const ray = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 4.2, 22, 16, 1, true), rayMat);
+            ray.position.set(x, 8.2, -ARENA_H / 2 + 9.5);
+            ray.rotation.x = 0.58;
+            worldGroup.add(ray);
+          }
         }
         for (let z = -30; z <= 30; z += 8) {
           const wL = GLTF_CACHE.wallPlain.scene.clone();
@@ -1712,6 +1803,7 @@
         map: TEX_CACHE.glowSprite || null, color: realm.torch, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false
       });
 
+      worldGroup.userData.torchLights = [];
       for (let i = 0; i < state.torches.length; i++) {
         const t = state.torches[i];
         if (GLTF_CACHE.torch) {
@@ -1725,6 +1817,12 @@
           const sp = new THREE.Sprite(spriteMat);
           sp.position.set(t.x, 2.0, t.z); sp.scale.set(3.6, 3.6, 1);
           worldGroup.add(sp);
+        }
+        if (gfxQuality === 'high' && i < 6) {
+          const tl = new THREE.PointLight(realm.torch, 2.1, 20, 1.6);
+          tl.position.set(t.x, 2.8, t.z);
+          worldGroup.add(tl);
+          worldGroup.userData.torchLights.push(tl);
         }
       }
 
@@ -1740,9 +1838,12 @@
       if (prevRenderer || typeof THREE === 'undefined') return;
       try {
         prevRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        prevRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+        prevRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
+        prevRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        prevRenderer.toneMappingExposure = 1.15;
         prevRenderer.setSize(250, 176);
         prevScene = new THREE.Scene();
+        if (sceneEnvTex) prevScene.environment = sceneEnvTex;
         prevScene.background = new THREE.Color(0x07050a);
         prevScene.fog = new THREE.FogExp2(0x07050a, 0.06);
         prevCamera = new THREE.PerspectiveCamera(42, 250 / 176, 0.3, 40);
@@ -1825,6 +1926,11 @@
         renderer.setSize(w, h);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        if (composer) composer.setSize(w, h);
+        if (cinematicPass) {
+          const dpr = renderer.getPixelRatio();
+          cinematicPass.uniforms.uResolution.value.set(w * dpr, h * dpr);
+        }
       }
     }
     window.addEventListener('resize', resizeCanvases);
@@ -3031,6 +3137,11 @@
           if (pos[i + 1] > 14.5) pos[i + 1] = 0.5;
         }
         wp.geometry.attributes.position.needsUpdate = true;
+      }
+      if (hasWebGL && worldGroup.userData.torchLights) {
+        worldGroup.userData.torchLights.forEach((tl, idx) => {
+          tl.intensity = 1.9 + Math.sin(state.tick * 0.16 + idx * 2.1) * 0.35 + Math.cos(state.tick * 0.27 + idx) * 0.15;
+        });
       }
 
       // Animate Shockwave Rings
